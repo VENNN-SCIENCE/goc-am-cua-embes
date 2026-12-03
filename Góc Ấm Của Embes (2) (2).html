@@ -1,0 +1,3856 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Góc Ấm Của Embes</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE STYLES
+       ========================================================================== */
+    :root {
+      --rain-mist: #DCE4EC;
+      --rain-mist-deep: #B9C8D6;
+      --cream-bg: #FFF9F2;
+      --cream-soft: #F7EFE5;
+      --firefly-gold: #FDE49E;
+      --firefly-amber: #F7C96B;
+      --firefly-deep: #E09F3E;
+      --wood-light: #B8A48E;
+      --wood-main: #8D7B68;
+      --wood-dark: #5C4E41;
+      --blush-pink: #F3B5B5;
+      --text-main: #4A3F35;
+      --text-muted: #7D6E60;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --shadow-soft: 0 10px 28px rgba(92, 78, 65, 0.12);
+      --shadow-card: 0 4px 14px rgba(92, 78, 65, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #E9E2D8;
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       2. MOBILE-FIRST VERTICAL SHELL (100dvh, MAX 480px, SAFE AREAS)
+       ========================================================================== */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      background: linear-gradient(180deg, var(--cream-bg) 0%, #FDF4E7 52%, #F8ECE0 100%);
+      padding-top: calc(10px + env(safe-area-inset-top));
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+      padding-left: calc(12px + env(safe-area-inset-left));
+      padding-right: calc(12px + env(safe-area-inset-right));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 0 40px rgba(74, 63, 53, 0.14);
+      overflow-x: hidden;
+      transition: background 1s ease;
+    }
+
+    .room-warm-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 24%, rgba(253, 228, 158, var(--warmth, 0.05)) 0%, rgba(243, 181, 181, calc(var(--warmth, 0.05) * 0.45)) 55%, transparent 80%);
+      z-index: 1;
+      transition: opacity 0.9s ease;
+    }
+
+    .app-shell > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ==========================================================================
+       3. TOP BAR: DUAL CLOCKS (VN & DE) + BREATHE / AUDIO / RESET
+       ========================================================================== */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .clock-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 253, 249, 0.88);
+      border: 1.5px solid rgba(141, 123, 104, 0.22);
+      border-radius: 999px;
+      padding: 5px 11px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .presence-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #6BCB77;
+      box-shadow: 0 0 8px rgba(107, 203, 119, 0.85);
+      animation: pulseDot 2.4s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.7; }
+    }
+
+    .clock-times {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .clock-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .clock-sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--wood-main);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(141, 123, 104, 0.24);
+      background: rgba(255, 253, 249, 0.9);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.active {
+      background: var(--firefly-gold);
+      border-color: var(--firefly-deep);
+    }
+
+    /* ==========================================================================
+       4. PROGRESS DOTS NAVIGATION (FREE JUMP BETWEEN STAGES)
+       ========================================================================== */
+    .progress-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      background: rgba(255, 253, 249, 0.75);
+      border: 1px solid rgba(141, 123, 104, 0.18);
+      border-radius: 999px;
+      padding: 4px 6px;
+    }
+
+    .nav-step-btn {
+      flex: 1;
+      height: 28px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.2s ease;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+
+    .nav-step-btn.completed {
+      background: rgba(253, 228, 158, 0.65);
+      color: var(--wood-dark);
+    }
+
+    .nav-step-btn.current {
+      background: var(--wood-main);
+      color: #FFFDF9;
+      box-shadow: 0 2px 8px rgba(141, 123, 104, 0.35);
+    }
+
+    /* ==========================================================================
+       5. ARCHED WINDOW SCENE & INTERACTIVE WINDOWSILL COMPANIONS
+       ========================================================================== */
+    .window-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 2px;
+    }
+
+    .arched-window {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      height: 152px;
+      border-radius: 170px 170px 10px 10px;
+      border: 5px solid var(--wood-main);
+      border-bottom: none;
+      background: linear-gradient(180deg, #B5C7D8 0%, #DCE4EC 62%, #F3E6D8 100%);
+      overflow: hidden;
+      box-shadow: inset 0 6px 18px rgba(74, 92, 112, 0.22), var(--shadow-card);
+      transition: background 1s ease, border-color 0.8s ease;
+    }
+
+    .arched-window.starry {
+      background: linear-gradient(180deg, #1E2942 0%, #314268 58%, #4F5E82 100%);
+      border-color: var(--wood-dark);
+    }
+
+    #weatherCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .window-mullion-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 4px;
+      transform: translateX(-50%);
+      background: rgba(141, 123, 104, 0.45);
+      pointer-events: none;
+    }
+
+    .window-mullion-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 56%;
+      height: 4px;
+      background: rgba(141, 123, 104, 0.45);
+      pointer-events: none;
+    }
+
+    .fairy-lights-svg {
+      position: absolute;
+      top: 8px;
+      left: 0;
+      width: 100%;
+      height: 68px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .fairy-bulb {
+      transition: fill 0.5s ease, filter 0.5s ease;
+    }
+
+    .fairy-bulb.lit {
+      fill: var(--firefly-gold);
+      filter: drop-shadow(0 0 6px #FDE49E) drop-shadow(0 0 12px #F7C96B);
+    }
+
+    .fairy-bulb.unlit {
+      fill: #E6DFD5;
+      opacity: 0.72;
+    }
+
+    .companions-row {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      max-width: 344px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 12px;
+      margin-top: -64px;
+    }
+
+    .prop-btn {
+      background: none;
+      border: none;
+      padding: 2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .prop-btn:active {
+      transform: scale(0.94);
+    }
+
+    .prop-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--wood-dark);
+      background: rgba(255, 253, 249, 0.92);
+      border: 1px solid rgba(141, 123, 104, 0.25);
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-top: 2px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      white-space: nowrap;
+    }
+
+    .bear-bubble {
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background: #FFFDF9;
+      border: 1.5px solid var(--firefly-amber);
+      color: var(--text-main);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(92, 78, 65, 0.15);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 10;
+    }
+
+    .bear-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes bearNod {
+      0% { transform: translateY(0) rotate(0deg); }
+      30% { transform: translateY(4px) rotate(-3deg); }
+      60% { transform: translateY(-2px) rotate(3deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+
+    .bear-nodding {
+      animation: bearNod 0.55s ease;
+    }
+
+    .floating-heart {
+      position: fixed;
+      font-size: 16px;
+      pointer-events: none;
+      z-index: 60;
+      animation: floatUpHeart 1.15s ease-out forwards;
+    }
+
+    @keyframes floatUpHeart {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
+      100% { opacity: 0; transform: translate(-50%, -48px) scale(1.25); }
+    }
+
+    .cloud-squishy {
+      transform-origin: center bottom;
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .cloud-squishy.squished {
+      transform: scale(1.24, 0.82) translateY(3px);
+      transition: transform 0.14s ease-out;
+    }
+
+    .cloud-cheeks-group ellipse {
+      transition: rx 0.18s ease, ry 0.18s ease, opacity 0.18s ease;
+    }
+
+    .cloud-squishy.squished .cloud-cheeks-group ellipse {
+      rx: 8.2;
+      ry: 5.8;
+      opacity: 1;
+    }
+
+    .windowsill {
+      width: 100%;
+      max-width: 356px;
+      height: 14px;
+      margin-top: -4px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--wood-light) 0%, var(--wood-main) 100%);
+      box-shadow: 0 5px 12px rgba(92, 78, 65, 0.22);
+    }
+
+    /* ==========================================================================
+       6. MAIN STAGE CARD & SHARED CONTROLS
+       ========================================================================== */
+    .main-card {
+      flex: 1;
+      background: rgba(255, 253, 249, 0.92);
+      border: 1.5px solid rgba(141, 123, 104, 0.2);
+      border-radius: var(--radius-lg);
+      padding: 14px 14px 16px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 360px;
+    }
+
+    .stage-header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .stage-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: var(--wood-dark);
+      background: var(--cream-soft);
+      border: 1px solid rgba(141, 123, 104, 0.22);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+
+    .stage-title {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stage-desc {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .stage-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--firefly-gold) 0%, var(--firefly-amber) 100%);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(224, 159, 62, 0.32);
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-secondary {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid rgba(141, 123, 104, 0.28);
+      background: var(--cream-soft);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .win-banner {
+      width: 100%;
+      background: linear-gradient(135deg, #FFF6DC 0%, #FDECEF 100%);
+      border: 1.5px solid var(--firefly-amber);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      text-align: center;
+      margin-top: 10px;
+      animation: popUp 0.3s ease;
+    }
+
+    .win-banner p {
+      margin: 0 0 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       7. GAME 1: SWIPE WIND TO DISPERSE CLOUDS FOR 5 PLANTS
+       ========================================================================== */
+    .sky-garden-arena {
+      position: relative;
+      width: 100%;
+      max-width: 312px;
+      height: 224px;
+      border-radius: 20px;
+      border: 2px solid rgba(141, 123, 104, 0.26);
+      background: linear-gradient(180deg, #CFDCE8 0%, #E9F1F7 62%, #F5E8D7 100%);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      transition: background 0.8s ease, border-color 0.6s ease;
+    }
+
+    .sky-garden-arena.sunny {
+      background: linear-gradient(180deg, #BBE0FA 0%, #EAF6FF 58%, #FFF2D6 100%);
+      border-color: var(--firefly-amber);
+    }
+
+    #g1WindCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      z-index: 2;
+    }
+
+    .five-plants-row {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .mini-pot-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .mini-pot-card.happy {
+      transform: translateY(-3px) scale(1.06);
+    }
+
+    /* ==========================================================================
+       8. GAME 2: EMPATHY BALANCE SCALE
+       ========================================================================== */
+    .scale-stage {
+      width: 100%;
+      max-width: 312px;
+      margin-bottom: 6px;
+    }
+
+    .comfort-chips-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    .scale-chip-btn {
+      padding: 7px 8px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(141, 123, 104, 0.24);
+      background: #FFFDF9;
+      color: var(--text-main);
+      font-size: 11.2px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      transition: all 0.18s ease;
+    }
+
+    .scale-chip-btn.picked {
+      background: #FFF4D4;
+      border-color: var(--firefly-deep);
+      color: var(--wood-dark);
+      box-shadow: 0 2px 8px rgba(224, 159, 62, 0.2);
+    }
+
+    /* ==========================================================================
+       9. GAME 3: 3-TIER HERBAL TEAPOT
+       ========================================================================== */
+    .clues-box {
+      width: 100%;
+      background: var(--cream-soft);
+      border: 1px solid rgba(141, 123, 104, 0.22);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 11.3px;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+
+    .teapot-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 8px;
+    }
+
+    .teapot-tiers {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 156px;
+      padding: 10px;
+      border-radius: 22px 22px 28px 28px;
+      border: 2.5px solid #9BB0C4;
+      background: rgba(235, 245, 252, 0.65);
+      position: relative;
+      transition: background 0.6s ease, border-color 0.6s ease;
+    }
+
+    .teapot-tiers.brewed {
+      background: rgba(253, 228, 158, 0.62);
+      border-color: var(--firefly-deep);
+      box-shadow: 0 0 18px rgba(253, 228, 158, 0.7);
+    }
+
+    .tier-slot {
+      height: 36px;
+      border-radius: 10px;
+      border: 1.5px dashed rgba(141, 123, 104, 0.45);
+      background: rgba(255, 253, 249, 0.9);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .tier-slot.filled {
+      border-style: solid;
+      border-color: var(--wood-main);
+      color: var(--wood-dark);
+      background: #FFFDF9;
+    }
+
+    .ing-palette {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ing-btn {
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(141, 123, 104, 0.25);
+      background: #FFFDF9;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ing-btn.selected {
+      background: var(--firefly-gold);
+      border-color: var(--firefly-deep);
+    }
+
+    /* ==========================================================================
+       10. GAME 4: WIND-UP KALIMBA MUSIC BOX (3 PHRASES: 4, 5, 6 NOTES)
+       ========================================================================== */
+    .musicbox-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+
+    .spinning-bear-disc {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FFFDF9 0%, var(--firefly-gold) 100%);
+      border: 2.5px solid var(--firefly-amber);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      box-shadow: 0 4px 12px rgba(224, 159, 62, 0.25);
+    }
+
+    .spinning-bear-disc.spin {
+      animation: spinSlow 2.4s linear infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .phrase-dots {
+      display: flex;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .p-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #DFD5C9;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .p-dot.done {
+      background: var(--firefly-deep);
+      transform: scale(1.15);
+    }
+
+    .kalimba-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 296px;
+      background: var(--wood-main);
+      padding: 10px 10px 14px;
+      border-radius: 18px;
+      margin-top: 8px;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .kalimba-tine {
+      border: none;
+      border-radius: 8px 8px 14px 14px;
+      background: linear-gradient(180deg, #FFFDF9 0%, #F2E8DC 100%);
+      color: var(--wood-dark);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 8px;
+      box-shadow: 0 4px 0 #C7B9A8;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .kalimba-tine:nth-child(1) { height: 92px; }
+    .kalimba-tine:nth-child(2) { height: 84px; }
+    .kalimba-tine:nth-child(3) { height: 78px; }
+    .kalimba-tine:nth-child(4) { height: 72px; }
+
+    .kalimba-tine.active,
+    .kalimba-tine:active {
+      transform: translateY(3px);
+      background: var(--firefly-gold);
+      box-shadow: 0 1px 0 #C7B9A8, 0 0 12px var(--firefly-gold);
+    }
+
+    /* ==========================================================================
+       11. GAME 5: 360° OPTICAL REFLECTION ARENA (SUN & MOON ROUNDS)
+       ========================================================================== */
+    .optics-arena-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 312px;
+      aspect-ratio: 300 / 244;
+      border-radius: 20px;
+      border: 2.5px solid var(--wood-main);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      box-shadow: 0 8px 22px rgba(52, 68, 107, 0.22);
+      transition: background 0.8s ease, border-color 0.6s ease;
+    }
+
+    .optics-arena-wrap.theme-sun {
+      background: linear-gradient(180deg, #B9DCF7 0%, #E7F3FC 55%, #FFF4D6 100%);
+      border-color: #D9A84E;
+    }
+
+    .optics-arena-wrap.theme-moon {
+      background: linear-gradient(180deg, #1E2844 0%, #2E3D63 58%, #475882 100%);
+      border-color: var(--wood-main);
+    }
+
+    .optics-hud {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .optics-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 253, 249, 0.88);
+      color: var(--wood-dark);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .optics-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .reflector-group {
+      cursor: grab;
+    }
+
+    .reflector-group:active,
+    .reflector-group.dragging {
+      cursor: grabbing;
+    }
+
+    /* ==========================================================================
+       12. FINALE SCREEN: 6 COMFORT CARDS, LETTER, VOICE & POSTCARD EXPORT
+       ========================================================================== */
+    .comfort-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .comfort-card {
+      padding: 9px 10px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(141, 123, 104, 0.22);
+      background: #FFFDF9;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .comfort-card.selected {
+      background: linear-gradient(135deg, #FFF7DF 0%, #FDECEF 100%);
+      border-color: var(--firefly-deep);
+      box-shadow: 0 4px 12px rgba(232, 174, 74, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .comfort-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 17px;
+    }
+
+    .comfort-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(141, 123, 104, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: transparent;
+      background: #FFF;
+    }
+
+    .comfort-card.selected .comfort-check {
+      background: var(--firefly-deep);
+      border-color: var(--firefly-deep);
+      color: #FFF;
+    }
+
+    .comfort-title {
+      font-size: 11.8px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-main);
+    }
+
+    .finale-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+    }
+
+    /* ==========================================================================
+       13. MODALS & POPOVERS (SOUND MIXER, MEMORY JAR, BREATHING, LETTER, RESET)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 38, 32, 0.48);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: var(--cream-bg);
+      border: 2px solid rgba(141, 123, 104, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 18px 42px rgba(45, 38, 32, 0.28);
+      position: relative;
+      animation: popUp 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(141, 123, 104, 0.25);
+      background: #FFFDF9;
+      color: var(--text-main);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sound-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #FFFDF9;
+      border: 1.5px solid rgba(141, 123, 104, 0.18);
+      border-radius: 14px;
+      margin-bottom: 8px;
+    }
+
+    .switch-btn {
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      border: none;
+      background: #D8CFC4;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.25s ease;
+    }
+
+    .switch-btn::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFF;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+      transition: transform 0.25s ease;
+    }
+
+    .switch-btn.on {
+      background: var(--firefly-deep);
+    }
+
+    .switch-btn.on::after {
+      transform: translateX(20px);
+    }
+
+    .breath-circle-wrap {
+      width: 170px;
+      height: 170px;
+      margin: 14px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .breath-orb {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FFFDF9 0%, var(--firefly-gold) 65%, var(--blush-pink) 100%);
+      box-shadow: 0 0 28px rgba(253, 228, 158, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      transition: transform 1s ease-in-out;
+    }
+
+    .letter-paper {
+      background: #FFFDF9;
+      border: 1.5px solid rgba(141, 123, 104, 0.22);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 10px 0;
+      box-shadow: inset 0 0 20px rgba(247, 239, 229, 0.7);
+    }
+
+    .letter-line {
+      margin: 0 0 9px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text-main);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .letter-line.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .voice-box {
+      background: var(--cream-soft);
+      border: 1.5px solid rgba(141, 123, 104, 0.22);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
+    .wave-bars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 24px;
+      flex: 1;
+    }
+
+    .wave-bar {
+      flex: 1;
+      height: 6px;
+      background: var(--wood-main);
+      border-radius: 999px;
+      transition: height 0.12s ease, background 0.2s ease;
+    }
+
+    .wave-bars.playing .wave-bar {
+      background: var(--firefly-deep);
+    }
+
+    .intro-quote-box {
+      width: 100%;
+      background: linear-gradient(135deg, #FFFDF9 0%, #FDF3E6 100%);
+      border: 1.5px solid rgba(247, 201, 107, 0.55);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .intro-quote-text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .intro-tips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      width: 100%;
+    }
+
+    .tip-chip {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--wood-dark);
+      background: var(--cream-soft);
+      border: 1px solid rgba(141, 123, 104, 0.22);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(74, 63, 53, 0.94);
+      color: #FFFDF9;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 90;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .letter-line {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="room-warm-overlay"></div>
+
+    <!-- ======================================================================
+         TOP BAR: DUAL TIMEZONE CLOCK & UTILITY BUTTONS
+         ====================================================================== -->
+    <header class="top-bar">
+      <div class="clock-pill" title="Múi giờ Việt Nam & Đức">
+        <span class="presence-dot"></span>
+        <div class="clock-times">
+          <div class="clock-row">
+            <span>🇻🇳 <span id="vnTime">--:--</span></span>
+            <span style="opacity:0.4">•</span>
+            <span>🇩🇪 <span id="deTime">--:--</span></span>
+          </div>
+          <div class="clock-sub" id="presenceText">Vẹn đang ở đây</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btnBreathe" type="button" aria-label="Thở chậm cùng gấu">
+          <span>🫁</span>
+          <span>Thở</span>
+        </button>
+        <button class="icon-btn" id="btnAudio" type="button" aria-label="Bộ trộn âm thanh">
+          <span id="audioIcon">🔇</span>
+        </button>
+        <button class="icon-btn" id="btnReset" type="button" aria-label="Quay lại từ đầu" title="Quay lại từ đầu">
+          <span>↺</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         PROGRESS DOTS NAVIGATION
+         ====================================================================== -->
+    <nav class="progress-nav" id="progressNav" aria-label="Tiến độ các màn"></nav>
+
+    <!-- ======================================================================
+         COZY ARCHED WINDOW & WINDOWSILL COMPANIONS STAGE
+         ====================================================================== -->
+    <section class="window-stage" aria-label="Cửa sổ mưa nhỏ và góc bạn đồng hành">
+      <div class="arched-window" id="archedWindow">
+        <canvas id="weatherCanvas"></canvas>
+        <div class="window-mullion-v"></div>
+        <div class="window-mullion-h"></div>
+
+        <!-- 6 Hanging Fairy Lights -->
+        <svg class="fairy-lights-svg" viewBox="0 0 360 72" preserveAspectRatio="none">
+          <path d="M 10,36 Q 90,62 180,38 Q 270,62 350,36" fill="none" stroke="#6E5D4F" stroke-width="1.6" />
+          <g id="fairyBulbsGroup"></g>
+        </svg>
+      </div>
+
+      <!-- Interactive Windowsill Characters -->
+      <div class="companions-row">
+        <!-- 1. Memory Candy Jar -->
+        <button class="prop-btn" id="btnMemoryJar" type="button" aria-label="Lọ Kẹo Ký Ức">
+          <svg width="52" height="58" viewBox="0 0 60 68">
+            <rect x="18" y="6" width="24" height="7" rx="3.5" fill="#A6927E" stroke="#5C4E41" stroke-width="1.5"/>
+            <path d="M15,15 Q12,18 12,24 L12,56 Q12,62 18,62 L42,62 Q48,62 48,56 L48,24 Q48,18 45,15 Z"
+                  fill="rgba(255, 253, 249, 0.72)" stroke="#8D7B68" stroke-width="1.8"/>
+            <polygon points="23,52 25,47 27,52 32,53 28,56 29,60 25,58 21,60 22,56 18,53" fill="#FDE49E"/>
+            <polygon points="36,48 38,43 40,48 45,49 41,52 42,56 38,54 34,56 35,52 31,49" fill="#F3B5B5"/>
+            <polygon points="28,39 30,35 32,39 36,40 33,43 34,47 30,45 26,47 27,43 24,40" fill="#B8E0D2"/>
+            <polygon points="21,31 23,27 25,31 29,32 26,35 27,38 23,36 19,38 20,35 17,32" fill="#D6CDEA"/>
+            <path d="M17,22 L17,52" stroke="rgba(255,255,255,0.8)" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <span class="prop-tag">Lọ ký ức</span>
+        </button>
+
+        <!-- 2. Little Bear in Yellow Blanket with Hot Cocoa -->
+        <button class="prop-btn" id="btnBear" type="button" aria-label="Chú Gấu Nhỏ khoác chăn ấm">
+          <div class="bear-bubble" id="bearBubble">Chạm gấu nè 💛</div>
+          <svg id="bearSvg" width="84" height="84" viewBox="0 0 100 100">
+            <circle cx="31" cy="24" r="10" fill="#9C7A5B" stroke="#5C4E41" stroke-width="1.8"/>
+            <circle cx="31" cy="24" r="5" fill="#D9B391"/>
+            <circle cx="69" cy="24" r="10" fill="#9C7A5B" stroke="#5C4E41" stroke-width="1.8"/>
+            <circle cx="69" cy="24" r="5" fill="#D9B391"/>
+            <path d="M22,54 Q20,88 26,92 L74,92 Q80,88 78,54 Q66,44 50,44 Q34,44 22,54 Z"
+                  fill="#FDE49E" stroke="#D9A84E" stroke-width="2"/>
+            <path d="M32,52 Q50,62 68,52" fill="none" stroke="#E8B95A" stroke-width="1.8" stroke-linecap="round"/>
+            <ellipse cx="50" cy="36" rx="23" ry="19" fill="#B08968" stroke="#5C4E41" stroke-width="1.8"/>
+            <ellipse cx="50" cy="41" rx="9.5" ry="7" fill="#F5E6D3"/>
+            <ellipse cx="50" cy="38.5" rx="3.5" ry="2.4" fill="#5C4E41"/>
+            <path d="M46.5,43 Q50,46.5 53.5,43" fill="none" stroke="#5C4E41" stroke-width="1.6" stroke-linecap="round"/>
+            <g id="bearEyesNormal">
+              <circle cx="40" cy="34" r="2.4" fill="#3D3126"/>
+              <circle cx="60" cy="34" r="2.4" fill="#3D3126"/>
+            </g>
+            <g id="bearEyesHappy" style="display:none;">
+              <path d="M37,35 Q40,31 43,35" fill="none" stroke="#3D3126" stroke-width="2" stroke-linecap="round"/>
+              <path d="M57,35 Q60,31 63,35" fill="none" stroke="#3D3126" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <ellipse cx="34" cy="39" rx="4" ry="2.5" fill="#F3B5B5" opacity="0.85"/>
+            <ellipse cx="66" cy="39" rx="4" ry="2.5" fill="#F3B5B5" opacity="0.85"/>
+            <rect x="40" y="64" width="20" height="18" rx="4" fill="#FFFDF9" stroke="#8D7B68" stroke-width="1.8"/>
+            <path d="M60,68 Q66,68 66,73 Q66,78 60,78" fill="none" stroke="#8D7B68" stroke-width="1.8"/>
+            <path d="M46,72 C46,70 49,70 50,72 C51,70 54,70 54,72 C54,75 50,77 50,77 C50,77 46,75 46,72 Z" fill="#F3B5B5"/>
+            <circle cx="39" cy="73" r="5" fill="#B08968" stroke="#5C4E41" stroke-width="1.5"/>
+            <circle cx="61" cy="73" r="5" fill="#B08968" stroke="#5C4E41" stroke-width="1.5"/>
+            <path d="M48,58 Q46,53 50,50 Q54,47 51,43" fill="none" stroke="rgba(255,253,249,0.85)" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <!-- 3. Puffy-Cheek Squishy Cloud -->
+        <button class="prop-btn" id="btnCloud" type="button" aria-label="Bé Mây Phồng Má" style="touch-action:none;">
+          <svg class="cloud-squishy" id="cloudSvg" width="62" height="52" viewBox="0 0 80 64">
+            <path d="M22,52 L58,52 Q72,52 72,40 Q72,30 62,28 Q60,14 45,14 Q34,14 29,23 Q25,21 20,23 Q10,26 10,38 Q10,52 22,52 Z"
+                  fill="#FFFDF9" stroke="#9BB0C4" stroke-width="2"/>
+            <g id="cloudFaceNormal">
+              <circle cx="33" cy="36" r="2.2" fill="#5C4E41"/>
+              <circle cx="49" cy="36" r="2.2" fill="#5C4E41"/>
+              <path d="M38,40 Q41,43 44,40" fill="none" stroke="#5C4E41" stroke-width="1.6" stroke-linecap="round"/>
+            </g>
+            <g id="cloudFaceSquish" style="display:none;">
+              <path d="M30,34 L35,36.5 L30,39" fill="none" stroke="#5C4E41" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M52,34 L47,36.5 L52,39" fill="none" stroke="#5C4E41" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <ellipse cx="41" cy="41.5" rx="3" ry="2.2" fill="#F3B5B5" stroke="#5C4E41" stroke-width="1.3"/>
+            </g>
+            <g class="cloud-cheeks-group">
+              <ellipse id="cloudCheekL" cx="25" cy="40" rx="5.8" ry="4" fill="#F3B5B5" opacity="0.95"/>
+              <ellipse id="cloudCheekR" cx="57" cy="40" rx="5.8" ry="4" fill="#F3B5B5" opacity="0.95"/>
+            </g>
+          </svg>
+          <span class="prop-tag">Bé mây bóp</span>
+        </button>
+      </div>
+
+      <div class="windowsill"></div>
+    </section>
+
+    <!-- ======================================================================
+         MAIN STAGE CARD (DYNAMICALLY RENDERED SCREENS)
+         ====================================================================== -->
+    <main class="main-card" id="mainCard"></main>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 1: 3-LAYER WEB AUDIO MIXER
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modalAudio">
+    <div class="modal-card">
+      <button class="modal-close" data-close="modalAudio" type="button">✕</button>
+      <h3 style="margin:0 0 4px; font-size:17px;">🎧 Góc Âm Thanh Êm Dịu</h3>
+      <p style="margin:0 0 12px; font-size:12.5px; color:var(--text-muted);">
+        Bật tắt tự do từng lớp âm thanh để thư giãn đầu óc nhé:
+      </p>
+
+      <div class="sound-row">
+        <div>
+          <div style="font-weight:700; font-size:13.5px;">🌧️ Tiếng mưa rơi nhẹ</div>
+          <div style="font-size:11.5px; color:var(--text-muted);">Mưa lất phất ngoài khung cửa sổ</div>
+        </div>
+        <button class="switch-btn" id="toggleRain" type="button" aria-label="Tiếng mưa rơi"></button>
+      </div>
+
+      <div class="sound-row">
+        <div>
+          <div style="font-weight:700; font-size:13.5px;">🎹 Đàn Kalimba êm dịu</div>
+          <div style="font-size:11.5px; color:var(--text-muted);">Giai điệu ngân nga chậm rãi</div>
+        </div>
+        <button class="switch-btn" id="toggleKalimba" type="button" aria-label="Đàn Kalimba"></button>
+      </div>
+
+      <div class="sound-row" style="margin-bottom:0;">
+        <div>
+          <div style="font-weight:700; font-size:13.5px;">🔥 Củi lửa & ấm trà lách tách</div>
+          <div style="font-size:11.5px; color:var(--text-muted);">Hơi ấm lách tách bên bếp nhỏ</div>
+        </div>
+        <button class="switch-btn" id="toggleFire" type="button" aria-label="Tiếng củi lửa"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: MEMORY CANDY JAR
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modalMemory">
+    <div class="modal-card" style="text-align:center;">
+      <button class="modal-close" data-close="modalMemory" type="button">✕</button>
+      <div style="font-size:32px; margin-bottom:4px;">⭐🫙</div>
+      <h3 style="margin:0 0 6px; font-size:17px;">Ngôi Sao Ký Ức Nhỏ</h3>
+      <div id="memoryTextBox" style="background:linear-gradient(135deg,#FFF7DF,#FDECEF); border:1.5px solid var(--firefly-amber); border-radius:16px; padding:16px; margin:10px 0 14px; font-size:14px; line-height:1.55; font-weight:600;"></div>
+      <button class="btn-primary" id="btnNextMemory" type="button">Mở thêm 1 ngôi sao nữa ✨</button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 3: BREATHE SLOWLY WITH BEAR (30s)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modalBreathe">
+    <div class="modal-card" style="text-align:center;">
+      <button class="modal-close" data-close="modalBreathe" type="button">✕</button>
+      <h3 style="margin:0 0 4px; font-size:17px;">🫁 Thở Chậm Cùng Gấu (30s)</h3>
+      <p style="margin:0; font-size:12.5px; color:var(--text-muted);">
+        Thả lỏng hai vai và nhịp thở theo vòng sáng ấm nhé
+      </p>
+
+      <div class="breath-circle-wrap">
+        <div class="breath-orb" id="breathOrb">🧸</div>
+      </div>
+
+      <div id="breathPhaseLabel" style="font-size:16px; font-weight:800; color:var(--text-main); margin-bottom:4px;">
+        Sẵn sàng chưa nè?
+      </div>
+      <div id="breathSubLabel" style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;">
+        Hít vào 4s • Giữ 3s • Thở ra 5s
+      </div>
+
+      <button class="btn-primary" id="btnStartBreath" type="button">Bắt đầu 30 giây thư giãn</button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 4: VẸN'S LETTER & VOICE MESSAGE
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modalLetter">
+    <div class="modal-card">
+      <button class="modal-close" data-close="modalLetter" type="button">✕</button>
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+        <span style="font-size:24px;">💌</span>
+        <h3 style="margin:0; font-size:17px;">Thư Nhỏ Vẹn Gửi Embes</h3>
+      </div>
+
+      <div class="letter-paper" id="letterLinesContainer"></div>
+
+      <div class="voice-box">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+          <span style="font-size:12px; font-weight:800; color:var(--wood-dark);">🎙️ Tin nhắn thoại của Vẹn</span>
+          <label style="font-size:11px; font-weight:700; color:var(--wood-main); background:#FFFDF9; border:1px solid rgba(141,123,104,0.28); padding:2px 8px; border-radius:999px; cursor:pointer;">
+            📎 Nạp file (.mp3/.m4a)
+            <input type="file" id="voiceFileInput" accept="audio/*" style="display:none;" />
+          </label>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button class="icon-btn active" id="btnPlayVoice" type="button" style="width:38px; height:38px; padding:0; flex-shrink:0;">
+            ▶
+          </button>
+          <div class="wave-bars" id="waveBars"></div>
+          <span id="voiceStatusText" style="font-size:11px; font-weight:600; color:var(--text-muted); white-space:nowrap;">
+            Nghe thử
+          </span>
+        </div>
+        <audio id="venAudioElement" preload="metadata"></audio>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 5: POSTCARD IMAGE PREVIEW & DOWNLOAD
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modalPostcard">
+    <div class="modal-card" style="text-align:center;">
+      <button class="modal-close" data-close="modalPostcard" type="button">✕</button>
+      <h3 style="margin:0 0 4px; font-size:17px;">🖼️ Phiếu Dỗ Vui Của Embes</h3>
+      <p style="margin:0 0 10px; font-size:12px; color:var(--text-muted);">
+        Ảnh đã được lưu! Nếu dùng trình duyệt trong app, em giữ tay vào ảnh để lưu nhé:
+      </p>
+      <img id="postcardPreviewImg" alt="Phiếu dỗ vui của Embes" style="width:100%; max-width:270px; border-radius:16px; border:2px solid var(--firefly-amber); box-shadow:0 8px 20px rgba(0,0,0,0.14); margin-bottom:10px;" />
+      <a id="postcardDownloadLink" download="Phieu-Do-Vui-Embes.png" class="btn-primary" style="text-decoration:none;">
+        ⬇️ Tải lại ảnh (.png)
+      </a>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 6: CUSTOM RESET CONFIRMATION (NO window.confirm)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="modalReset">
+    <div class="modal-card" style="text-align:center;">
+      <div style="font-size:30px; margin-bottom:6px;">🧸✨</div>
+      <h3 style="margin:0 0 6px; font-size:17px;">Chơi lại từ đầu nhé?</h3>
+      <p style="margin:0 0 14px; font-size:13px; color:var(--text-muted); line-height:1.5;">
+        Góc ấm sẽ tắt bớt đèn để em bé thắp sáng lại từ màn chào đầu tiên nha.
+      </p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-secondary" data-close="modalReset" type="button" style="flex:1;">Giữ nguyên</button>
+        <button class="btn-primary" id="btnConfirmReset" type="button" style="flex:1;">Bắt đầu lại</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <script>
+    /* ==========================================================================
+       0. CONFIG OBJECT — TOÀN BỘ NỘI DUNG CHỮ, THOẠI & CẤU HÌNH ÂM THANH
+       ========================================================================== */
+    const CONFIG = {
+      appTitle: "Góc Ấm Của Embes",
+      presenceLabel: "Vẹn đang ở đây",
+      storageKey: "goc_am_cua_embes_v1",
+
+      bearReactions: [
+        "Gấu ôm em bé một cái thật chặt nè 🧸💛",
+        "Hôm nay không cần gồng mình đâu nha~",
+        "Uống ngụm ca cao nóng cho ấm lòng nào ☕",
+        "Em bé của Vẹn giỏi lắm rồi!",
+        "Có gấu với Vẹn ở ngay đây rồi nè ✨",
+        "Phồng má lên cái nào, cưng xỉu luôn á 🥰"
+      ],
+
+      memoryJarNotes: [
+        "Nhớ những lần Embes phồng má gọi video cho Vẹn, nhìn cưng muốn xỉu luôn á 🥰",
+        "Năm chậu cây nhỏ bên bệ cửa sổ nước Đức đang lớn lên từng ngày cùng tụi mình 🌱",
+        "Những tối Việt Nam – Đức lệch múi giờ nhưng vẫn bật máy để biết người kia luôn ở bên 🌍",
+        "Nụ cười tít mắt của Embes lúc được ăn đúng món ngon mình thích 🧋✨",
+        "Dù ngoài trời bên Đức có mưa hay lạnh, góc nhỏ của Vẹn luôn chừa chỗ ấm nhất cho em 🧸"
+      ],
+
+      stages: [
+        { id: 0, navLabel: "Chào" },
+        { id: 1, navLabel: "1" },
+        { id: 2, navLabel: "2" },
+        { id: 3, navLabel: "3" },
+        { id: 4, navLabel: "4" },
+        { id: 5, navLabel: "5" },
+        { id: 6, navLabel: "Gửi Vẹn" }
+      ],
+
+      intro: {
+        badge: "🌧️ Góc Trà Ấm & Cửa Sổ Mưa Nhỏ",
+        title: "Góc Nhỏ Dỗ Vui Embes",
+        quote: "“Ngoài trời đang mưa nhỏ... Hôm nay em bé của Vẹn có chuyện buồn gì đó trong lòng đúng không? Không cần phải kể nếu em chưa muốn đâu, vào đây chơi vài trò nhỏ với gấu bông cho khuây khỏa và vui lên nhé!”",
+        cta: "Vào góc ấm với gấu 🧸"
+      },
+
+      game1: {
+        badge: "Màn 1 / 5 • Vuốt gió xua mây",
+        title: "Thổi Gió Ấm Đón Nắng",
+        desc: "Dùng ngón tay vuốt tạo làn gió ấm thổi tan các đám mây xám đang trôi, giúp cả 5 chậu cây của Embes đón nắng nhé.",
+        winMsg: "Gió ấm thổi tan mây xám rồi! Cả 5 chậu cây nhỏ của Embes đều bung hoa dưới nắng ☀️🌱"
+      },
+
+      game2: {
+        badge: "Màn 2 / 5 • Cân bằng vật lý",
+        title: "Cán Cân Đồng Cảm",
+        desc: "Đĩa trái đang giữ vài nỗi trĩu lòng. Em hãy đặt thêm các thẻ dỗ dành sang đĩa phải cho cán cân thăng bằng nha.",
+        leftItems: [
+          { label: "Tâm sự giấu kín", weight: 3 },
+          { label: "Nghĩ ngợi nhiều", weight: 3 },
+          { label: "Chuyện buồn riêng", weight: 2 },
+          { label: "Hơi mệt xíu", weight: 2 }
+        ],
+        rightOptions: [
+          { id: "hug", icon: "🤗", label: "Cái ôm không hỏi han", weight: 4 },
+          { id: "bear", icon: "🧸", label: "Gấu bông chọc cười", weight: 3 },
+          { id: "boba", icon: "🧋", label: "Trà sữa full topping", weight: 3 },
+          { id: "music", icon: "🎵", label: "Nhạc êm dịu tâm trí", weight: 2 },
+          { id: "candy", icon: "🍬", label: "Kẹo ngọt xả stress", weight: 2 },
+          { id: "sleep", icon: "🌙", label: "Giấc ngủ thật ngoan", weight: 1 }
+        ],
+        winMsg: "Cán cân thăng bằng rồi! Lòng em bé cũng nhẹ bẫng đi một xíu rồi đúng không? 💛"
+      },
+
+      game3: {
+        badge: "Màn 3 / 5 • Suy luận thứ tự",
+        title: "Ấm Trà Thảo Mộc 3 Tầng",
+        desc: "Dựa vào 3 manh mối nhỏ, hãy xếp đúng 3 nguyên liệu vào 3 tầng lọc của ấm rồi rót nước ấm nhé.",
+        clues: [
+          "1. 🌿 Bạc Hà thích ở tầng trên cùng để tỏa hương mát lành.",
+          "2. 🍯 Mật Ong ngọt ngào nặng nhất nên nằm ở tầng dưới cùng.",
+          "3. 🌼 Cúc La Mã nằm êm ái ở tầng giữa, ngay trên lớp Mật Ong."
+        ],
+        ingredients: [
+          { id: "cuclama", icon: "🌼", name: "Cúc La Mã" },
+          { id: "matong", icon: "🍯", name: "Mật Ong" },
+          { id: "bacha", icon: "🌿", name: "Bạc Hà" }
+        ],
+        solution: ["bacha", "cuclama", "matong"],
+        winMsg: "Ấm trà thảo mộc thơm dịu đã sẵn sàng! Mời em bé nhấp một ngụm ấm áp 🫖"
+      },
+
+      game4: {
+        badge: "Màn 4 / 5 • Trí nhớ giai điệu",
+        title: "Hộp Nhạc Dây Cót",
+        desc: "Bấm nút nghe giai điệu mẫu của hộp nhạc, sau đó chạm lặp lại các phím chuông Kalimba cho gấu xoay tròn nhé.",
+        notes: [
+          { label: "Đô", freq: 261.63 },
+          { label: "Mi", freq: 329.63 },
+          { label: "Sol", freq: 392.00 },
+          { label: "La", freq: 440.00 }
+        ],
+        sequences: [
+          [0, 2, 3, 2],
+          [3, 2, 1, 2, 0],
+          [0, 1, 2, 3, 2, 0]
+        ],
+        rhythms: [
+          [0, 460, 920, 1460],
+          [0, 430, 860, 1340, 1860],
+          [0, 410, 820, 1280, 1780, 2320]
+        ],
+        winMsg: "Giai điệu êm quá đi! Chú gấu đang xoay tròn vui vẻ cùng em bé nè 🎶"
+      },
+
+      game5: {
+        badge: "Màn 5 / 5 • Khúc xạ ánh sáng 360°",
+        title: "Ánh Sáng Đánh Thức Hoa",
+        rounds: [
+          {
+            theme: "sun",
+            label: "Vòng 1 / 2 • 4 tấm ván",
+            desc: "Dùng tay chạm và xoay tròn 360° cả 4 tấm ván để dẫn tia nắng Mặt Trời chiếu tới Hoa Hướng Dương nhé.",
+            winMsg: "Tia nắng ấm đã đánh thức Hoa Hướng Dương nở rộ rồi! Sẵn sàng cho vòng 2 dưới ánh trăng nha 🌻☀️",
+            nextBtn: "Sang Vòng 2: Ánh Trăng & Hoa Tuyết →"
+          },
+          {
+            theme: "moon",
+            label: "Vòng 2 / 2 • 5 tấm ván",
+            desc: "Xoay 360° cả 5 tấm ván khúc xạ để dẫn ánh Trăng bạc chiếu vào bông Hoa Tuyết Trắng tinh khôi nhé.",
+            winMsg: "Bông Hoa Tuyết Trắng đã bừng sáng dưới ánh trăng! Toàn bộ góc ấm sáng rực rồi ❄️🤍",
+            nextBtn: "Chọn thẻ dỗ vui gửi Vẹn 💌"
+          }
+        ]
+      },
+
+      finale: {
+        badge: "✨ Góc Ấm Đã Sáng Đèn",
+        title: "Embes Muốn Vẹn Dỗ Thế Nào?",
+        desc: "Chọn một hoặc nhiều thẻ bên dưới nhé — Vẹn luôn sẵn sàng chiều theo ý em bé:",
+        comfortCards: [
+          { id: "funny", icon: "🤡", title: "Vẹn làm trò cho Embes cười" },
+          { id: "call_quiet", icon: "📞", title: "Gọi nhau nhưng không hỏi chuyện buồn" },
+          { id: "chill", icon: "🎬", title: "Xem phim / Chơi game cho khuây khỏa" },
+          { id: "sweet", icon: "🧋", title: "Tiếp tế đồ ngọt nạp năng lượng" },
+          { id: "lullaby", icon: "🎧", title: "Kể chuyện cổ tích / Mở nhạc ru ngủ" },
+          { id: "space", icon: "🤍", title: "Cho Embes góc yên tĩnh một chút" }
+        ],
+        letterLines: [
+          "Embes thương của Vẹn,",
+          "Hôm nay nếu trong lòng embes có chuyện gì làm embes buồn hay nặng trĩu, embes cứ giữ cho riêng mình bao lâu tùy thích nhé.",
+          "Vẹn không gặng hỏi, cũng không giục embes phải vui lên ngay lập tức đâu.",
+          "Vẹn chỉ làm góc nhỏ này để nhắc embes rằng: dù ở Việt Nam hay Đức, Vẹn vẫn luôn đứng về phía embes, kiên nhẫn đợi đến lúc embes thấy thoải mái nhất.",
+          "Chọn mấy chiếc thẻ dỗ vui rồi gửi cho Vẹn biết embes cần gì tối nay nha. Thương em bé rất nhiều! 💛"
+        ],
+        signature: "Thương em bé của Vẹn ♥",
+        voiceNote: {
+          defaultUrl: ""
+        }
+      },
+
+      audio: {
+        rainGain: 0.14,
+        kalimbaGain: 0.16,
+        fireGain: 0.18
+      }
+    };
+
+    /* ==========================================================================
+       1. SAFE STORAGE & PERSISTENT STATE
+       ========================================================================== */
+    const MemoryFallbackStorage = {};
+    const SafeStorage = {
+      get(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(MemoryFallbackStorage, key)
+            ? MemoryFallbackStorage[key]
+            : null;
+        }
+      },
+      set(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {
+          MemoryFallbackStorage[key] = val;
+        }
+      },
+      remove(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {
+          delete MemoryFallbackStorage[key];
+        }
+      }
+    };
+
+    function defaultState() {
+      return {
+        currentStep: 0,
+        completedGames: [false, false, false, false, false],
+        selectedComforts: [],
+        letterOpened: false
+      };
+    }
+
+    let state = defaultState();
+
+    function loadState() {
+      try {
+        const raw = SafeStorage.get(CONFIG.storageKey);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state = {
+          currentStep: typeof parsed.currentStep === "number" ? parsed.currentStep : 0,
+          completedGames: Array.isArray(parsed.completedGames) && parsed.completedGames.length === 5
+            ? parsed.completedGames.map(Boolean)
+            : [false, false, false, false, false],
+          selectedComforts: Array.isArray(parsed.selectedComforts) ? parsed.selectedComforts : [],
+          letterOpened: Boolean(parsed.letterOpened)
+        };
+      } catch (e) {
+        state = defaultState();
+      }
+    }
+
+    function saveState() {
+      SafeStorage.set(CONFIG.storageKey, JSON.stringify(state));
+    }
+
+    function getCompletedCount() {
+      return state.completedGames.filter(Boolean).length;
+    }
+
+    function markGameCompleted(gameIdx) {
+      if (gameIdx >= 0 && gameIdx < 5 && !state.completedGames[gameIdx]) {
+        state.completedGames[gameIdx] = true;
+        saveState();
+        renderProgressNav();
+        updateRoomAtmosphere();
+      }
+    }
+
+    /* ==========================================================================
+       2. DUAL CLOCKS (VIETNAM UTC+7 & GERMANY EUROPE/BERLIN)
+       ========================================================================== */
+    function formatTimeInZone(date, timeZone) {
+      try {
+        return new Intl.DateTimeFormat("vi-VN", {
+          timeZone,
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        }).format(date);
+      } catch (e) {
+        const utcHours = date.getUTCHours();
+        const mins = String(date.getUTCMinutes()).padStart(2, "0");
+        const offset = timeZone === "Europe/Berlin" ? 1 : 7;
+        const h = String((utcHours + offset + 24) % 24).padStart(2, "0");
+        return `${h}:${mins}`;
+      }
+    }
+
+    function updateDualClocks() {
+      const now = new Date();
+      const vnEl = document.getElementById("vnTime");
+      const deEl = document.getElementById("deTime");
+      const presEl = document.getElementById("presenceText");
+      if (vnEl) vnEl.textContent = formatTimeInZone(now, "Asia/Ho_Chi_Minh");
+      if (deEl) deEl.textContent = formatTimeInZone(now, "Europe/Berlin");
+      if (presEl) presEl.textContent = CONFIG.presenceLabel;
+    }
+
+    /* ==========================================================================
+       3. WEB AUDIO API SOUND MIXER (RAIN, KALIMBA, CRACKLING FIRE)
+       ========================================================================== */
+    class CozyAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.layers = { rain: false, kalimba: false, fire: false };
+        this.rainNode = null;
+        this.rainGain = null;
+        this.fireTimer = null;
+        this.kalimbaTimer = null;
+        this.kalimbaStep = 0;
+        this.pausedByHidden = false;
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+
+      anyActive() {
+        return this.layers.rain || this.layers.kalimba || this.layers.fire;
+      }
+
+      toggleLayer(layerName) {
+        const next = !this.layers[layerName];
+        this.layers[layerName] = next;
+        if (next) {
+          this.ensureContext();
+          if (layerName === "rain") this.startRain();
+          if (layerName === "kalimba") this.startKalimbaLoop();
+          if (layerName === "fire") this.startFire();
+        } else {
+          if (layerName === "rain") this.stopRain();
+          if (layerName === "kalimba") this.stopKalimbaLoop();
+          if (layerName === "fire") this.stopFire();
+        }
+        updateAudioUI();
+      }
+
+      startRain() {
+        const ctx = this.ensureContext();
+        if (!ctx || this.rainNode) return;
+        const bufferSize = ctx.sampleRate * 2;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.04 * white) / 1.04;
+          lastOut = data[i];
+          data[i] *= 2.4;
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 1150;
+        filter.Q.value = 0.7;
+
+        const gain = ctx.createGain();
+        gain.gain.value = CONFIG.audio.rainGain;
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start();
+
+        this.rainNode = noise;
+        this.rainGain = gain;
+      }
+
+      stopRain() {
+        if (this.rainNode) {
+          try { this.rainNode.stop(); this.rainNode.disconnect(); } catch (e) {}
+          this.rainNode = null;
+        }
+        this.rainGain = null;
+      }
+
+      playKalimbaPluck(freq, peakGain = CONFIG.audio.kalimbaGain) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        overtone.type = "triangle";
+        overtone.frequency.setValueAtTime(freq * 1.5, now);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(Math.min(1350, freq * 3.1), now);
+        filter.Q.value = 1.2;
+
+        const overGain = ctx.createGain();
+        overGain.gain.setValueAtTime(peakGain * 0.16, now);
+        overGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.24);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peakGain, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.05);
+
+        osc.connect(filter);
+        overtone.connect(overGain);
+        overGain.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + 1.1);
+        overtone.stop(now + 1.1);
+      }
+
+      playChimeSuccess() {
+        const notes = [261.63, 329.63, 392.00, 523.25];
+        notes.forEach((f, idx) => {
+          setTimeout(() => this.playKalimbaPluck(f, 0.13), idx * 140);
+        });
+      }
+
+      startKalimbaLoop() {
+        if (this.kalimbaTimer) return;
+        const melody = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 329.63, 261.63];
+        this.kalimbaTimer = setInterval(() => {
+          if (!this.layers.kalimba || isPageHidden) return;
+          const freq = melody[this.kalimbaStep % melody.length];
+          this.playKalimbaPluck(freq, CONFIG.audio.kalimbaGain * 0.85);
+          this.kalimbaStep++;
+        }, 1250);
+      }
+
+      stopKalimbaLoop() {
+        clearInterval(this.kalimbaTimer);
+        this.kalimbaTimer = null;
+      }
+
+      startFire() {
+        if (this.fireTimer) return;
+        const triggerCrackle = () => {
+          if (!this.layers.fire || isPageHidden) return;
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const len = Math.floor(ctx.sampleRate * 0.045);
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+
+          const hp = ctx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.value = 900;
+
+          const g = ctx.createGain();
+          g.gain.value = CONFIG.audio.fireGain * (0.4 + Math.random() * 0.7);
+
+          src.connect(hp);
+          hp.connect(g);
+          g.connect(ctx.destination);
+          src.start(now);
+        };
+
+        triggerCrackle();
+        this.fireTimer = setInterval(() => {
+          triggerCrackle();
+          if (Math.random() > 0.5) {
+            setTimeout(triggerCrackle, 140 + Math.random() * 180);
+          }
+        }, 650);
+      }
+
+      stopFire() {
+        clearInterval(this.fireTimer);
+        this.fireTimer = null;
+      }
+
+      handleVisibility(hidden) {
+        if (hidden) {
+          this.pausedByHidden = this.anyActive();
+          if (this.rainNode) {
+            try { this.rainNode.stop(); this.rainNode.disconnect(); } catch (e) {}
+            this.rainNode = null;
+          }
+          clearInterval(this.kalimbaTimer);
+          this.kalimbaTimer = null;
+          clearInterval(this.fireTimer);
+          this.fireTimer = null;
+          if (this.ctx && this.ctx.state === "running") {
+            this.ctx.suspend().catch(() => {});
+          }
+        } else if (this.pausedByHidden) {
+          this.pausedByHidden = false;
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          if (this.layers.rain) this.startRain();
+          if (this.layers.kalimba) this.startKalimbaLoop();
+          if (this.layers.fire) this.startFire();
+        }
+      }
+    }
+
+    const audioEngine = new CozyAudioEngine();
+
+    /* ==========================================================================
+       4. WINDOW WEATHER (RAIN -> STOPS AT STAGE 5 WITH STARRY NIGHT SKY) & LIGHTS
+       ========================================================================== */
+    let isPageHidden = false;
+    let weatherAnimId = null;
+    let rainDrops = [];
+    let nightStars = [];
+
+    function initWeatherParticles() {
+      const canvas = document.getElementById("weatherCanvas");
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(rect.width, 260);
+      const h = Math.max(rect.height, 130);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+
+      rainDrops = Array.from({ length: 34 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        len: (8 + Math.random() * 10) * dpr,
+        speed: (3.2 + Math.random() * 2.8) * dpr,
+        alpha: 0.25 + Math.random() * 0.35
+      }));
+
+      nightStars = Array.from({ length: 28 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height * 0.78,
+        r: (1 + Math.random() * 1.6) * dpr,
+        twinkleOffset: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function renderWeatherLoop(timestamp) {
+      if (isPageHidden) return;
+      const canvas = document.getElementById("weatherCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const isStarryStage = state.currentStep === 5;
+      const completedCount = getCompletedCount();
+      const rainIntensity = isStarryStage ? 0 : Math.max(0.15, 1 - completedCount * 0.16);
+
+      if (isStarryStage) {
+        nightStars.forEach((st) => {
+          const twinkle = 0.45 + 0.55 * Math.sin((timestamp || 0) * 0.003 + st.twinkleOffset);
+          ctx.fillStyle = `rgba(255, 250, 224, ${twinkle.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.save();
+        ctx.fillStyle = "#FFF5CC";
+        ctx.beginPath();
+        ctx.arc(w * 0.78, h * 0.28, Math.min(w, h) * 0.085, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        const activeCount = Math.floor(rainDrops.length * rainIntensity);
+        ctx.strokeStyle = "rgba(120, 150, 180, 0.55)";
+        ctx.lineWidth = 1.25;
+        ctx.lineCap = "round";
+        for (let i = 0; i < activeCount; i++) {
+          const d = rainDrops[i];
+          ctx.globalAlpha = d.alpha * rainIntensity;
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - d.len * 0.22, d.y + d.len);
+          ctx.stroke();
+
+          d.y += d.speed;
+          d.x -= d.speed * 0.22;
+          if (d.y > h) {
+            d.y = -d.len;
+            d.x = Math.random() * (w + 40);
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      weatherAnimId = requestAnimationFrame(renderWeatherLoop);
+    }
+
+    function updateRoomAtmosphere() {
+      const completed = getCompletedCount();
+      const litCount = Math.min(6, completed + (state.currentStep === 6 ? 1 : 0));
+      const warmth = 0.05 + (litCount / 6) * 0.24;
+      document.documentElement.style.setProperty("--warmth", warmth.toFixed(3));
+
+      const winEl = document.getElementById("archedWindow");
+      if (winEl) {
+        winEl.classList.toggle("starry", state.currentStep === 5);
+      }
+
+      const bulbsGroup = document.getElementById("fairyBulbsGroup");
+      if (bulbsGroup) {
+        const bulbCoords = [
+          { cx: 52, cy: 48 },
+          { cx: 105, cy: 55 },
+          { cx: 155, cy: 44 },
+          { cx: 205, cy: 55 },
+          { cx: 255, cy: 52 },
+          { cx: 308, cy: 44 }
+        ];
+        bulbsGroup.innerHTML = bulbCoords.map((b, idx) => {
+          const isLit = idx < litCount;
+          return `
+            <line x1="${b.cx}" y1="${b.cy - 8}" x2="${b.cx}" y2="${b.cy - 2}" stroke="#6E5D4F" stroke-width="1.4"/>
+            <ellipse cx="${b.cx}" cy="${b.cy + 4}" rx="5" ry="6.5" class="fairy-bulb ${isLit ? "lit" : "unlit"}"/>
+          `;
+        }).join("");
+      }
+    }
+
+    /* ==========================================================================
+       5. PROGRESS DOTS & NAVIGATION
+       ========================================================================== */
+    function renderProgressNav() {
+      const nav = document.getElementById("progressNav");
+      if (!nav) return;
+      nav.innerHTML = CONFIG.stages.map((st) => {
+        const isCurrent = state.currentStep === st.id;
+        const isGameDone = st.id >= 1 && st.id <= 5 && state.completedGames[st.id - 1];
+        const label = isGameDone && !isCurrent ? "★" : st.navLabel;
+        return `
+          <button type="button"
+                  class="nav-step-btn ${isCurrent ? "current" : ""} ${isGameDone ? "completed" : ""}"
+                  data-step="${st.id}"
+                  aria-label="Chuyển tới ${st.navLabel}">
+            ${label}
+          </button>
+        `;
+      }).join("");
+
+      nav.querySelectorAll(".nav-step-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetStep = Number(btn.dataset.step);
+          goToStep(targetStep);
+        });
+      });
+    }
+
+    function goToStep(stepId) {
+      state.currentStep = stepId;
+      saveState();
+      renderProgressNav();
+      updateRoomAtmosphere();
+      renderCurrentStage();
+    }
+
+    /* ==========================================================================
+       6. WINDOWSILL COMPANIONS (BEAR, SQUISHY CLOUD, MEMORY JAR) & 30s BREATHING
+       ========================================================================== */
+    let memoryIndex = 0;
+
+    function spawnFloatingHeart(x, y) {
+      const heart = document.createElement("div");
+      heart.className = "floating-heart";
+      const icons = ["💛", "🩷", "✨", "🧸"];
+      heart.textContent = icons[Math.floor(Math.random() * icons.length)];
+      heart.style.left = `${x}px`;
+      heart.style.top = `${y}px`;
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 1150);
+    }
+
+    function setupWindowsillCompanions() {
+      const bearBtn = document.getElementById("btnBear");
+      const bearSvg = document.getElementById("bearSvg");
+      const bearBubble = document.getElementById("bearBubble");
+      const eyesNormal = document.getElementById("bearEyesNormal");
+      const eyesHappy = document.getElementById("bearEyesHappy");
+      let bubbleTimer = null;
+
+      bearBtn.addEventListener("click", (e) => {
+        audioEngine.playKalimbaPluck(523.25, 0.12);
+        bearSvg.classList.remove("bear-nodding");
+        void bearSvg.offsetWidth;
+        bearSvg.classList.add("bear-nodding");
+
+        if (eyesNormal && eyesHappy) {
+          eyesNormal.style.display = "none";
+          eyesHappy.style.display = "inline";
+          setTimeout(() => {
+            eyesNormal.style.display = "inline";
+            eyesHappy.style.display = "none";
+          }, 700);
+        }
+
+        const msg = CONFIG.bearReactions[Math.floor(Math.random() * CONFIG.bearReactions.length)];
+        bearBubble.textContent = msg;
+        bearBubble.classList.add("show");
+        clearTimeout(bubbleTimer);
+        bubbleTimer = setTimeout(() => bearBubble.classList.remove("show"), 2100);
+
+        const rect = bearBtn.getBoundingClientRect();
+        const cx = e.clientX || rect.left + rect.width / 2;
+        const cy = e.clientY || rect.top + 20;
+        spawnFloatingHeart(cx - 10, cy - 8);
+        spawnFloatingHeart(cx + 12, cy - 14);
+      });
+
+      const cloudBtn = document.getElementById("btnCloud");
+      const cloudSvg = document.getElementById("cloudSvg");
+      const cloudFaceNormal = document.getElementById("cloudFaceNormal");
+      const cloudFaceSquish = document.getElementById("cloudFaceSquish");
+      let squishReleaseTimer = null;
+
+      const setCloudSquished = (active) => {
+        if (!cloudSvg) return;
+        cloudSvg.classList.toggle("squished", active);
+        if (cloudFaceNormal && cloudFaceSquish) {
+          cloudFaceNormal.style.display = active ? "none" : "inline";
+          cloudFaceSquish.style.display = active ? "inline" : "none";
+        }
+      };
+
+      const pressCloud = (e) => {
+        if (e) e.preventDefault();
+        clearTimeout(squishReleaseTimer);
+        setCloudSquished(true);
+        audioEngine.playKalimbaPluck(392.00, 0.11);
+        const rect = cloudBtn.getBoundingClientRect();
+        const cx = e && e.clientX ? e.clientX : rect.left + rect.width / 2;
+        const cy = e && e.clientY ? e.clientY : rect.top + 16;
+        spawnFloatingHeart(cx, cy - 6);
+      };
+
+      const releaseCloud = () => {
+        clearTimeout(squishReleaseTimer);
+        squishReleaseTimer = setTimeout(() => {
+          setCloudSquished(false);
+        }, 180);
+      };
+
+      cloudBtn.addEventListener("pointerdown", pressCloud);
+      cloudBtn.addEventListener("pointerup", releaseCloud);
+      cloudBtn.addEventListener("pointercancel", releaseCloud);
+      cloudBtn.addEventListener("pointerleave", releaseCloud);
+
+      const jarBtn = document.getElementById("btnMemoryJar");
+      const memBox = document.getElementById("memoryTextBox");
+      const nextMemBtn = document.getElementById("btnNextMemory");
+
+      const showRandomMemory = () => {
+        if (CONFIG.memoryJarNotes.length === 0) return;
+        memoryIndex = (memoryIndex + 1 + Math.floor(Math.random() * Math.max(1, CONFIG.memoryJarNotes.length - 1))) % CONFIG.memoryJarNotes.length;
+        memBox.textContent = CONFIG.memoryJarNotes[memoryIndex];
+      };
+
+      jarBtn.addEventListener("click", () => {
+        audioEngine.playKalimbaPluck(440.00, 0.12);
+        memBox.textContent = CONFIG.memoryJarNotes[memoryIndex % CONFIG.memoryJarNotes.length];
+        openModal("modalMemory");
+      });
+
+      nextMemBtn.addEventListener("click", () => {
+        audioEngine.playKalimbaPluck(587.33, 0.12);
+        showRandomMemory();
+      });
+    }
+
+    let breathInterval = null;
+    let breathTimeout = null;
+
+    function startBreathingSession() {
+      stopBreathingSession();
+      const orb = document.getElementById("breathOrb");
+      const phaseLabel = document.getElementById("breathPhaseLabel");
+      const subLabel = document.getElementById("breathSubLabel");
+      const startBtn = document.getElementById("btnStartBreath");
+      startBtn.disabled = true;
+      startBtn.textContent = "Đang thở chậm cùng gấu...";
+
+      const totalSec = 30;
+      let elapsed = 0;
+
+      const tick = () => {
+        if (elapsed >= totalSec) {
+          stopBreathingSession();
+          phaseLabel.textContent = "Xong 30 giây rồi nè! 🌸";
+          subLabel.textContent = "Nhẹ nhõm hơn chút nào chưa em bé?";
+          orb.style.transform = "scale(1)";
+          audioEngine.playChimeSuccess();
+          return;
+        }
+
+        const posInCycle = elapsed % 12;
+        if (posInCycle < 4) {
+          phaseLabel.textContent = `Hít vào nhẹ nhàng (${4 - posInCycle}s)`;
+          subLabel.textContent = `Còn ${totalSec - elapsed}s • Vòng sáng nở ra`;
+          orb.style.transform = "scale(1.36)";
+        } else if (posInCycle < 7) {
+          phaseLabel.textContent = `Giữ hơi êm ái (${7 - posInCycle}s)`;
+          subLabel.textContent = `Còn ${totalSec - elapsed}s • Thả lỏng vai nha`;
+          orb.style.transform = "scale(1.36)";
+        } else {
+          phaseLabel.textContent = `Thở ra thật chậm (${12 - posInCycle}s)`;
+          subLabel.textContent = `Còn ${totalSec - elapsed}s • Xả hết lo âu`;
+          orb.style.transform = "scale(0.95)";
+        }
+        elapsed++;
+      };
+
+      tick();
+      breathInterval = setInterval(tick, 1000);
+    }
+
+    function stopBreathingSession() {
+      clearInterval(breathInterval);
+      clearTimeout(breathTimeout);
+      breathInterval = null;
+      breathTimeout = null;
+      const orb = document.getElementById("breathOrb");
+      const startBtn = document.getElementById("btnStartBreath");
+      if (orb) orb.style.transform = "scale(1)";
+      if (startBtn) {
+        startBtn.disabled = false;
+        startBtn.textContent = "Bắt đầu 30 giây thư giãn";
+      }
+    }
+
+    /* ==========================================================================
+       7. MINI-GAME 1: SWIPE WIND TO DISPERSE CLOUDS FOR 5 PLANTS
+       ========================================================================== */
+    function createInitialG1Clouds() {
+      // 5 drifting clouds covering the 5 lanes; hp=2 means thick dark cloud -> white puff -> clear
+      return [
+        { lane: 0, x: 34, y: 74, baseX: 34, phase: 0.2, hp: 2, maxHp: 2, vx: 0, vy: 0, scale: 1, alpha: 1 },
+        { lane: 1, x: 95, y: 92, baseX: 95, phase: 1.5, hp: 1, maxHp: 1, vx: 0, vy: 0, scale: 1, alpha: 1 },
+        { lane: 2, x: 156, y: 70, baseX: 156, phase: 2.8, hp: 2, maxHp: 2, vx: 0, vy: 0, scale: 1, alpha: 1 },
+        { lane: 3, x: 217, y: 94, baseX: 217, phase: 4.1, hp: 1, maxHp: 1, vx: 0, vy: 0, scale: 1, alpha: 1 },
+        { lane: 4, x: 278, y: 76, baseX: 278, phase: 5.2, hp: 2, maxHp: 2, vx: 0, vy: 0, scale: 1, alpha: 1 }
+      ];
+    }
+
+    let g1Clouds = createInitialG1Clouds();
+    let g1WindTrail = [];
+    let g1Sparkles = [];
+    let g1AnimId = null;
+
+    function renderGame1(container) {
+      if (g1AnimId) {
+        cancelAnimationFrame(g1AnimId);
+        g1AnimId = null;
+      }
+
+      const allCleared = g1Clouds.every(c => c.hp <= 0);
+      if (allCleared) {
+        markGameCompleted(0);
+      }
+
+      const clearedCount = g1Clouds.filter(c => c.hp <= 0).length;
+
+      container.innerHTML = `
+        <div class="stage-header">
+          <span class="stage-badge">${CONFIG.game1.badge}</span>
+          <h2 class="stage-title">${CONFIG.game1.title}</h2>
+          <p class="stage-desc">${CONFIG.game1.desc}</p>
+        </div>
+
+        <div class="stage-body">
+          <div class="sky-garden-arena ${allCleared ? "sunny" : ""}" id="g1Arena">
+            <canvas id="g1WindCanvas" width="312" height="224"></canvas>
+
+            <div class="five-plants-row" id="g1PlantsRow">
+              ${[0, 1, 2, 3, 4].map(i => {
+                const isSunny = g1Clouds[i].hp <= 0;
+                const flowers = ["🌼", "🌷", "🌸", "🌻", "🌺"];
+                return `
+                  <div class="mini-pot-card ${isSunny ? "happy" : ""}" data-pot="${i}">
+                    <div class="pot-bloom" style="font-size:${isSunny ? "22px" : "18px"}; transition:all 0.3s ease;">
+                      ${isSunny ? flowers[i] : "🌱"}
+                    </div>
+                    <div style="width:28px; height:18px; background:#C48B66; border-top:3px solid #D99B72; border-radius:2px 2px 6px 6px;"></div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          ${allCleared ? `
+            <div class="win-banner">
+              <p>${CONFIG.game1.winMsg}</p>
+              <button type="button" class="btn-primary" id="btnNextFromG1">Sang Màn 2: Cán Cân Đồng Cảm →</button>
+            </div>
+          ` : `
+            <div id="g1StatusText" style="margin-top:8px; font-size:12px; font-weight:700; color:var(--text-muted);">
+              💨 Vuốt ngón tay qua mây để thổi gió • Đón nắng: ${clearedCount} / 5 cây
+            </div>
+          `}
+        </div>
+      `;
+
+      const nextBtn = document.getElementById("btnNextFromG1");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => goToStep(2));
+      }
+
+      const canvas = document.getElementById("g1WindCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      const flowers = ["🌼", "🌷", "🌸", "🌻", "🌺"];
+
+      let lastPtr = null;
+      let lastHitTimes = [0, 0, 0, 0, 0];
+
+      const getCanvasPt = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * W,
+          y: ((e.clientY - rect.top) / rect.height) * H
+        };
+      };
+
+      const applyWindImpulse = (px, py, vx, vy) => {
+        g1WindTrail.push({ x: px, y: py, life: 1.0 });
+        if (Math.random() < 0.45) {
+          g1Sparkles.push({
+            x: px + (Math.random() - 0.5) * 14,
+            y: py + (Math.random() - 0.5) * 14,
+            vx: vx * 0.15 + (Math.random() - 0.5) * 1.2,
+            vy: vy * 0.15 - 0.4,
+            life: 1.0
+          });
+        }
+
+        const now = performance.now();
+        g1Clouds.forEach((c, idx) => {
+          if (c.hp <= 0) return;
+          const dist = Math.hypot(px - c.x, py - c.y);
+          if (dist < 38) {
+            c.vx += Math.max(-7, Math.min(7, vx * 0.35));
+            c.vy += Math.max(-4, Math.min(4, vy * 0.25)) - 0.6;
+            c.scale = 1.18;
+
+            if (now - lastHitTimes[idx] > 280) {
+              lastHitTimes[idx] = now;
+              c.hp -= 1;
+              audioEngine.playKalimbaPluck(c.hp === 0 ? 587.33 + idx * 45 : 440.00, 0.13);
+
+              for (let k = 0; k < 7; k++) {
+                const ang = (Math.PI * 2 * k) / 7;
+                g1Sparkles.push({
+                  x: c.x,
+                  y: c.y,
+                  vx: Math.cos(ang) * (1.5 + Math.random() * 1.8),
+                  vy: Math.sin(ang) * (1.5 + Math.random() * 1.8),
+                  life: 1.0
+                });
+              }
+
+              if (c.hp <= 0) {
+                const potEl = container.querySelector(`.mini-pot-card[data-pot="${idx}"]`);
+                if (potEl) {
+                  potEl.classList.add("happy");
+                  const bloomEl = potEl.querySelector(".pot-bloom");
+                  if (bloomEl) {
+                    bloomEl.textContent = flowers[idx];
+                    bloomEl.style.fontSize = "22px";
+                  }
+                }
+                const doneNow = g1Clouds.filter(item => item.hp <= 0).length;
+                const statusEl = document.getElementById("g1StatusText");
+                if (statusEl) {
+                  statusEl.textContent = `💨 Vuốt ngón tay qua mây để thổi gió • Đón nắng: ${doneNow} / 5 cây`;
+                }
+                if (doneNow === 5) {
+                  audioEngine.playChimeSuccess();
+                  setTimeout(() => {
+                    if (state.currentStep === 1) renderGame1(container);
+                  }, 420);
+                }
+              }
+            }
+          }
+        });
+      };
+
+      canvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        lastPtr = getCanvasPt(e);
+        applyWindImpulse(lastPtr.x, lastPtr.y, 2, -1);
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!lastPtr) return;
+        e.preventDefault();
+        const pt = getCanvasPt(e);
+        const vx = pt.x - lastPtr.x;
+        const vy = pt.y - lastPtr.y;
+        applyWindImpulse(pt.x, pt.y, vx, vy);
+        lastPtr = pt;
+      });
+
+      const endSwipe = () => {
+        lastPtr = null;
+      };
+      canvas.addEventListener("pointerup", endSwipe);
+      canvas.addEventListener("pointercancel", endSwipe);
+
+      const drawCloudShape = (cx, cy, scale, isLightPuff, alpha) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+        ctx.globalAlpha = Math.max(0, alpha);
+
+        ctx.beginPath();
+        ctx.moveTo(-18, 12);
+        ctx.lineTo(18, 12);
+        ctx.quadraticCurveTo(28, 12, 28, 3);
+        ctx.quadraticCurveTo(28, -5, 20, -7);
+        ctx.quadraticCurveTo(18, -18, 6, -18);
+        ctx.quadraticCurveTo(-3, -18, -7, -11);
+        ctx.quadraticCurveTo(-11, -13, -15, -11);
+        ctx.quadraticCurveTo(-23, -8, -23, 1);
+        ctx.quadraticCurveTo(-23, 12, -18, 12);
+        ctx.closePath();
+
+        ctx.fillStyle = isLightPuff ? "#F7FAFC" : "#7B8FA3";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = isLightPuff ? "#A8BDD1" : "#536578";
+        ctx.stroke();
+
+        // Sleepy/puffy eyes on cloud
+        ctx.strokeStyle = isLightPuff ? "#687D91" : "#3B4957";
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-10, -1);
+        ctx.quadraticCurveTo(-6, 2, -2, -1);
+        ctx.moveTo(4, -1);
+        ctx.quadraticCurveTo(8, 2, 12, -1);
+        ctx.stroke();
+
+        ctx.restore();
+      };
+
+      const stepG1Canvas = (ts) => {
+        if (state.currentStep !== 1) return;
+        ctx.clearRect(0, 0, W, H);
+
+        // 1. Warm Sun at top center
+        const sunPulse = 1 + Math.sin((ts || 0) * 0.003) * 0.06;
+        ctx.save();
+        ctx.translate(W / 2, 28);
+        ctx.scale(sunPulse, sunPulse);
+        ctx.fillStyle = "rgba(253, 228, 158, 0.45)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#F7C96B";
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 2. Sunlight beams for cleared lanes
+        g1Clouds.forEach((c, idx) => {
+          if (c.hp <= 0) {
+            const laneX = 34 + idx * 61;
+            const grad = ctx.createLinearGradient(0, 32, 0, H - 38);
+            grad.addColorStop(0, "rgba(253, 228, 158, 0.58)");
+            grad.addColorStop(1, "rgba(253, 228, 158, 0.06)");
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(W / 2 - 8, 32);
+            ctx.lineTo(W / 2 + 8, 32);
+            ctx.lineTo(laneX + 24, H - 38);
+            ctx.lineTo(laneX - 24, H - 38);
+            ctx.closePath();
+            ctx.fill();
+          }
+        });
+
+        // 3. Drifting clouds physics & render
+        g1Clouds.forEach((c) => {
+          if (c.hp <= 0) {
+            c.alpha = Math.max(0, c.alpha - 0.06);
+            c.y -= 1.2;
+            c.scale += 0.015;
+            if (c.alpha <= 0) return;
+          } else {
+            const driftTarget = c.baseX + Math.sin((ts || 0) * 0.0018 + c.phase) * 14;
+            c.x += (driftTarget - c.x) * 0.04 + c.vx;
+            c.y += c.vy;
+            c.vx *= 0.86;
+            c.vy *= 0.86;
+            c.y = Math.max(46, Math.min(118, c.y));
+            c.scale += (1 - c.scale) * 0.14;
+          }
+          drawCloudShape(c.x, c.y, c.scale, c.hp === 1 && c.maxHp === 2, c.alpha);
+        });
+
+        // 4. Wind ribbon trail
+        if (g1WindTrail.length > 1) {
+          for (let i = 1; i < g1WindTrail.length; i++) {
+            const p0 = g1WindTrail[i - 1];
+            const p1 = g1WindTrail[i];
+            ctx.strokeStyle = `rgba(255, 250, 224, ${p1.life * 0.85})`;
+            ctx.lineWidth = p1.life * 6;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
+        }
+        g1WindTrail.forEach(p => { p.life -= 0.055; p.x += 0.6; });
+        g1WindTrail = g1WindTrail.filter(p => p.life > 0);
+
+        // 5. Wind sparkles
+        g1Sparkles.forEach(sp => {
+          ctx.fillStyle = `rgba(253, 228, 158, ${sp.life})`;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 2.4 * sp.life, 0, Math.PI * 2);
+          ctx.fill();
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.life -= 0.04;
+        });
+        g1Sparkles = g1Sparkles.filter(sp => sp.life > 0);
+
+        if (!isPageHidden) {
+          g1AnimId = requestAnimationFrame(stepG1Canvas);
+        }
+      };
+
+      g1AnimId = requestAnimationFrame(stepG1Canvas);
+    }
+
+    /* ==========================================================================
+       9. MINI-GAME 2: EMPATHY BALANCE SCALE ("Nỗi buồn" vs "Dỗ vui")
+       ========================================================================== */
+    let g2SelectedIds = new Set();
+
+    function renderGame2(container) {
+      const leftWeight = CONFIG.game2.leftItems.reduce((sum, item) => sum + item.weight, 0);
+      const rightWeight = CONFIG.game2.rightOptions
+        .filter(opt => g2SelectedIds.has(opt.id))
+        .reduce((sum, opt) => sum + opt.weight, 0);
+
+      const diff = leftWeight - rightWeight;
+      const isBalanced = diff === 0;
+      const tiltDeg = Math.max(-16, Math.min(16, -diff * 1.8));
+
+      if (isBalanced) {
+        markGameCompleted(1);
+      }
+
+      container.innerHTML = `
+        <div class="stage-header">
+          <span class="stage-badge">${CONFIG.game2.badge}</span>
+          <h2 class="stage-title">${CONFIG.game2.title}</h2>
+          <p class="stage-desc">${CONFIG.game2.desc}</p>
+        </div>
+
+        <div class="stage-body">
+          <div class="scale-stage">
+            <svg width="100%" height="112" viewBox="0 0 300 112">
+              <!-- Stand -->
+              <rect x="145" y="28" width="10" height="72" rx="5" fill="#A6927E"/>
+              <rect x="108" y="96" width="84" height="10" rx="5" fill="#8D7B68"/>
+              <!-- Tilting Beam -->
+              <g transform="translate(150, 32) rotate(${tiltDeg})" style="transition:transform 0.45s cubic-bezier(0.34,1.56,0.64,1);">
+                <rect x="-102" y="-3" width="204" height="6" rx="3" fill="#6E5D4F"/>
+                <!-- Left Pan: Nỗi buồn -->
+                <g transform="translate(-92, 0) rotate(${-tiltDeg})" style="transition:transform 0.45s cubic-bezier(0.34,1.56,0.64,1);">
+                  <line x1="0" y1="0" x2="-22" y2="34" stroke="#8D7B68" stroke-width="1.5"/>
+                  <line x1="0" y1="0" x2="22" y2="34" stroke="#8D7B68" stroke-width="1.5"/>
+                  <rect x="-36" y="24" width="72" height="20" rx="10" fill="#FFFDF9" stroke="#9BB0C4" stroke-width="1.5"/>
+                  <text x="0" y="37" text-anchor="middle" font-size="10" font-weight="800" fill="#4A3F35">Nỗi buồn (${leftWeight})</text>
+                  <path d="M-32,45 Q0,55 32,45 Z" fill="#B9C8D6"/>
+                </g>
+                <!-- Right Pan: Dỗ vui -->
+                <g transform="translate(92, 0) rotate(${-tiltDeg})" style="transition:transform 0.45s cubic-bezier(0.34,1.56,0.64,1);">
+                  <line x1="0" y1="0" x2="-22" y2="34" stroke="#8D7B68" stroke-width="1.5"/>
+                  <line x1="0" y1="0" x2="22" y2="34" stroke="#8D7B68" stroke-width="1.5"/>
+                  <rect x="-36" y="24" width="72" height="20" rx="10" fill="#FFFDF9" stroke="#F7C96B" stroke-width="1.5"/>
+                  <text x="0" y="37" text-anchor="middle" font-size="10" font-weight="800" fill="#5C4E41">Dỗ vui (${rightWeight})</text>
+                  <path d="M-32,45 Q0,55 32,45 Z" fill="#FDE49E"/>
+                </g>
+              </g>
+              <circle cx="150" cy="32" r="7" fill="#8D7B68"/>
+            </svg>
+          </div>
+
+          <div class="comfort-chips-grid">
+            ${CONFIG.game2.rightOptions.map(opt => {
+              const picked = g2SelectedIds.has(opt.id);
+              return `
+                <button type="button" class="scale-chip-btn ${picked ? "picked" : ""}" data-optid="${opt.id}">
+                  <span>${opt.icon} ${opt.label}</span>
+                  <span style="color:var(--wood-main);">+${opt.weight}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          ${isBalanced ? `
+            <div class="win-banner">
+              <p>${CONFIG.game2.winMsg}</p>
+              <button type="button" class="btn-primary" id="btnNextFromG2">Sang Màn 3: Ấm Trà Thảo Mộc →</button>
+            </div>
+          ` : rightWeight > leftWeight ? `
+            <div style="margin-top:6px; font-size:11.5px; font-weight:700; color:var(--wood-dark);">
+              Bên dỗ vui hơi nặng hơn xíu rồi, em chạm bỏ bớt 1 thẻ nhé~
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      container.querySelectorAll(".scale-chip-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.optid;
+          if (g2SelectedIds.has(id)) {
+            g2SelectedIds.delete(id);
+            audioEngine.playKalimbaPluck(329.63, 0.1);
+          } else {
+            g2SelectedIds.add(id);
+            audioEngine.playKalimbaPluck(440.00, 0.13);
+          }
+          const newRight = CONFIG.game2.rightOptions
+            .filter(o => g2SelectedIds.has(o.id))
+            .reduce((s, o) => s + o.weight, 0);
+          if (newRight === leftWeight) {
+            audioEngine.playChimeSuccess();
+          }
+          renderGame2(container);
+        });
+      });
+
+      const nextBtn = document.getElementById("btnNextFromG2");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => goToStep(3));
+      }
+    }
+
+    /* ==========================================================================
+       10. MINI-GAME 3: 3-TIER HERBAL TEAPOT DEDUCTION
+       ========================================================================== */
+    let g3Slots = [null, null, null]; // [Top, Middle, Bottom]
+    let g3PickedIngredient = null;
+    let g3Brewed = false;
+
+    function renderGame3(container) {
+      const tierNames = ["Tầng trên", "Tầng giữa", "Tầng dưới"];
+      const allFilled = g3Slots.every(Boolean);
+
+      container.innerHTML = `
+        <div class="stage-header">
+          <span class="stage-badge">${CONFIG.game3.badge}</span>
+          <h2 class="stage-title">${CONFIG.game3.title}</h2>
+          <p class="stage-desc">${CONFIG.game3.desc}</p>
+        </div>
+
+        <div class="stage-body">
+          <div class="clues-box">
+            ${CONFIG.game3.clues.map(c => `<div>${c}</div>`).join("")}
+          </div>
+
+          <div class="teapot-layout">
+            <div class="teapot-tiers ${g3Brewed ? "brewed" : ""}">
+              ${[0, 1, 2].map(idx => {
+                const ingId = g3Slots[idx];
+                const ing = CONFIG.game3.ingredients.find(x => x.id === ingId);
+                return `
+                  <button type="button" class="tier-slot ${ing ? "filled" : ""}" data-tier="${idx}">
+                    ${ing ? `${ing.icon} ${ing.name}` : tierNames[idx]}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="ing-palette">
+              ${CONFIG.game3.ingredients.map(ing => {
+                const isSel = g3PickedIngredient === ing.id;
+                return `
+                  <button type="button" class="ing-btn ${isSel ? "selected" : ""}" data-ing="${ing.id}">
+                    <span>${ing.icon}</span>
+                    <span>${ing.name}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          ${!g3Brewed ? `
+            <button type="button" class="btn-primary" id="btnBrewTea" style="max-width:260px;">
+              🫖 Rót nước ấm pha trà
+            </button>
+          ` : `
+            <div class="win-banner">
+              <p>${CONFIG.game3.winMsg}</p>
+              <button type="button" class="btn-primary" id="btnNextFromG3">Sang Màn 4: Hộp Nhạc Dây Cót →</button>
+            </div>
+          `}
+        </div>
+      `;
+
+      container.querySelectorAll(".ing-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          g3PickedIngredient = btn.dataset.ing;
+          audioEngine.playKalimbaPluck(440.00, 0.11);
+          renderGame3(container);
+        });
+      });
+
+      container.querySelectorAll(".tier-slot").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (g3Brewed) return;
+          const idx = Number(btn.dataset.tier);
+          if (g3PickedIngredient) {
+            // Remove if already placed in another slot
+            g3Slots = g3Slots.map(v => (v === g3PickedIngredient ? null : v));
+            g3Slots[idx] = g3PickedIngredient;
+            g3PickedIngredient = null;
+            audioEngine.playKalimbaPluck(523.25, 0.12);
+          } else if (g3Slots[idx]) {
+            g3Slots[idx] = null;
+            audioEngine.playKalimbaPluck(329.63, 0.1);
+          } else {
+            showToast("Em chọn một nguyên liệu bên phải trước nhé 🌿");
+          }
+          renderGame3(container);
+        });
+      });
+
+      const brewBtn = document.getElementById("btnBrewTea");
+      if (brewBtn) {
+        brewBtn.addEventListener("click", () => {
+          if (!allFilled) {
+            showToast("Em xếp đủ cả 3 tầng nguyên liệu vào ấm trước nha 🫖");
+            return;
+          }
+          const isCorrect = CONFIG.game3.solution.every((id, i) => g3Slots[i] === id);
+          if (isCorrect) {
+            g3Brewed = true;
+            markGameCompleted(2);
+            audioEngine.playChimeSuccess();
+            renderGame3(container);
+          } else {
+            audioEngine.playKalimbaPluck(261.63, 0.12);
+            showToast("Thứ tự tầng chưa khớp manh mối rồi, em đổi lại xíu nhé 🌼");
+          }
+        });
+      }
+
+      const nextBtn = document.getElementById("btnNextFromG3");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => goToStep(4));
+      }
+    }
+
+    /* ==========================================================================
+       11. MINI-GAME 4: WIND-UP KALIMBA MUSIC BOX (3 PHRASES: 4, 5, 6 NOTES)
+       ========================================================================== */
+    let g4PhraseIndex = 0;
+    let g4UserInputs = [];
+    let g4IsPlayingDemo = false;
+
+    function renderGame4(container) {
+      const allDone = state.completedGames[3] === true;
+      const currentSeq = CONFIG.game4.sequences[g4PhraseIndex] || CONFIG.game4.sequences[0];
+
+      container.innerHTML = `
+        <div class="stage-header">
+          <span class="stage-badge">${CONFIG.game4.badge}</span>
+          <h2 class="stage-title">${CONFIG.game4.title}</h2>
+          <p class="stage-desc">${CONFIG.game4.desc}</p>
+        </div>
+
+        <div class="stage-body">
+          <div class="musicbox-status">
+            <div class="spinning-bear-disc ${g4IsPlayingDemo || allDone ? "spin" : ""}" id="musicBoxBear">
+              🧸
+            </div>
+            <div>
+              <div style="font-size:13px; font-weight:800; color:var(--text-main);">
+                Nhịp ${Math.min(g4PhraseIndex + 1, 3)} / 3 (${currentSeq.length} nốt)
+              </div>
+              <div class="phrase-dots">
+                ${currentSeq.map((_, i) => `
+                  <span class="p-dot ${i < g4UserInputs.length ? "done" : ""}"></span>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-secondary" id="btnPlayDemoMelody" style="width:100%; max-width:280px;">
+            🎵 ${g4IsPlayingDemo ? "Đang gõ giai điệu mẫu..." : "Bấm để nghe giai điệu mẫu"}
+          </button>
+
+          <div class="kalimba-board">
+            ${CONFIG.game4.notes.map((n, idx) => `
+              <button type="button" class="kalimba-tine" data-nidx="${idx}">
+                <span>${n.label}</span>
+              </button>
+            `).join("")}
+          </div>
+
+          ${allDone ? `
+            <div class="win-banner">
+              <p>${CONFIG.game4.winMsg}</p>
+              <button type="button" class="btn-primary" id="btnNextFromG4">Sang Màn 5: Ánh Sáng Đánh Thức Hoa →</button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      const demoBtn = document.getElementById("btnPlayDemoMelody");
+      if (demoBtn) {
+        demoBtn.addEventListener("click", () => {
+          if (g4IsPlayingDemo) return;
+          g4IsPlayingDemo = true;
+          g4UserInputs = [];
+          renderGame4(container);
+
+          const seq = CONFIG.game4.sequences[g4PhraseIndex];
+          const rhythm = CONFIG.game4.rhythms[g4PhraseIndex];
+          seq.forEach((noteIdx, i) => {
+            setTimeout(() => {
+              if (state.currentStep !== 4) return;
+              const freq = CONFIG.game4.notes[noteIdx].freq;
+              audioEngine.playKalimbaPluck(freq, 0.16);
+              const tine = container.querySelector(`.kalimba-tine[data-nidx="${noteIdx}"]`);
+              if (tine) {
+                tine.classList.add("active");
+                setTimeout(() => tine.classList.remove("active"), 260);
+              }
+            }, rhythm[i]);
+          });
+
+          const totalDuration = rhythm[rhythm.length - 1] + 450;
+          setTimeout(() => {
+            g4IsPlayingDemo = false;
+            if (state.currentStep === 4) renderGame4(container);
+          }, totalDuration);
+        });
+      }
+
+      container.querySelectorAll(".kalimba-tine").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (g4IsPlayingDemo) return;
+          const noteIdx = Number(btn.dataset.nidx);
+          const freq = CONFIG.game4.notes[noteIdx].freq;
+          audioEngine.playKalimbaPluck(freq, 0.16);
+
+          if (allDone) return;
+
+          const expected = currentSeq[g4UserInputs.length];
+          if (noteIdx === expected) {
+            g4UserInputs.push(noteIdx);
+            if (g4UserInputs.length === currentSeq.length) {
+              if (g4PhraseIndex < CONFIG.game4.sequences.length - 1) {
+                g4PhraseIndex++;
+                g4UserInputs = [];
+                showToast(`Hay quá! Chuẩn bị nghe tiếp Nhịp ${g4PhraseIndex + 1} / 3 nhé 🎶`);
+              } else {
+                markGameCompleted(3);
+                audioEngine.playChimeSuccess();
+              }
+            }
+          } else {
+            g4UserInputs = [];
+            showToast("Lệch mất một nhịp rồi, bấm nghe lại giai điệu mẫu nhé 🎵");
+          }
+          renderGame4(container);
+        });
+      });
+
+      const nextBtn = document.getElementById("btnNextFromG4");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => goToStep(5));
+      }
+    }
+
+    /* ==========================================================================
+       12. MINI-GAME 5: 360° OPTICAL REFLECTION PUZZLE (2 ROUNDS)
+       ========================================================================== */
+    const G5_VIEW_W = 300;
+    const G5_VIEW_H = 244;
+    const G5_MIRROR_HALF_LEN = 21;
+
+    function createG5RoundsData() {
+      return [
+        // Round 1: Sun -> Sunflower (4 reflector planks)
+        {
+          theme: "sun",
+          source: { x: 34, y: 42, angleDeg: 15 },
+          target: { x: 116, y: 214, radius: 17 },
+          mirrors: [
+            { x: 120, y: 65, angleDeg: 18 },
+            { x: 245, y: 115, angleDeg: 108 },
+            { x: 155, y: 184, angleDeg: 12 },
+            { x: 62, y: 145, angleDeg: 105 }
+          ]
+        },
+        // Round 2: Moon -> White Snowflower (5 reflector planks)
+        {
+          theme: "moon",
+          source: { x: 264, y: 38, angleDeg: 162 },
+          target: { x: 70, y: 212, radius: 17 },
+          mirrors: [
+            { x: 178, y: 66, angleDeg: 155 },
+            { x: 52, y: 95, angleDeg: 68 },
+            { x: 118, y: 166, angleDeg: 150 },
+            { x: 235, y: 140, angleDeg: 75 },
+            { x: 184, y: 208, angleDeg: 160 }
+          ]
+        }
+      ];
+    }
+
+    let g5RoundIndex = 0;
+    let g5Rounds = createG5RoundsData();
+    let g5RoundSolved = [false, false];
+    let g5DraggingIdx = null;
+    let g5LastTickAngle = 0;
+
+    function traceOpticalBeam(roundData) {
+      let x = roundData.source.x;
+      let y = roundData.source.y;
+      const srcRad = (roundData.source.angleDeg * Math.PI) / 180;
+      let dx = Math.cos(srcRad);
+      let dy = Math.sin(srcRad);
+
+      const points = [{ x, y }];
+      let hitFlower = false;
+      let lastMirrorIdx = -1;
+      const hitMirrorIndices = new Set();
+
+      for (let bounce = 0; bounce < 16; bounce++) {
+        let bestT = Infinity;
+        let hitType = "wall";
+        let hitMirrorIdx = -1;
+
+        if (dx > 1e-6) {
+          const t = (G5_VIEW_W - x) / dx;
+          if (t > 0.5 && t < bestT) { bestT = t; hitType = "wall"; }
+        } else if (dx < -1e-6) {
+          const t = (0 - x) / dx;
+          if (t > 0.5 && t < bestT) { bestT = t; hitType = "wall"; }
+        }
+        if (dy > 1e-6) {
+          const t = (G5_VIEW_H - y) / dy;
+          if (t > 0.5 && t < bestT) { bestT = t; hitType = "wall"; }
+        } else if (dy < -1e-6) {
+          const t = (0 - y) / dy;
+          if (t > 0.5 && t < bestT) { bestT = t; hitType = "wall"; }
+        }
+
+        const ocx = roundData.target.x - x;
+        const ocy = roundData.target.y - y;
+        const tProj = ocx * dx + ocy * dy;
+        if (tProj > 1.0) {
+          const qx = x + tProj * dx;
+          const qy = y + tProj * dy;
+          const distSq = (roundData.target.x - qx) ** 2 + (roundData.target.y - qy) ** 2;
+          if (distSq <= roundData.target.radius ** 2 && tProj < bestT) {
+            bestT = tProj;
+            hitType = "flower";
+          }
+        }
+
+        roundData.mirrors.forEach((m, idx) => {
+          if (idx === lastMirrorIdx) return;
+          const rad = (m.angleDeg * Math.PI) / 180;
+          const ux = Math.cos(rad);
+          const uy = Math.sin(rad);
+          const ax = m.x - G5_MIRROR_HALF_LEN * ux;
+          const ay = m.y - G5_MIRROR_HALF_LEN * uy;
+          const sx = 2 * G5_MIRROR_HALF_LEN * ux;
+          const sy = 2 * G5_MIRROR_HALF_LEN * uy;
+
+          const denom = dx * sy - dy * sx;
+          if (Math.abs(denom) < 1e-6) return;
+
+          const t = ((ax - x) * sy - (ay - y) * sx) / denom;
+          const u = ((ax - x) * dy - (ay - y) * dx) / denom;
+
+          if (t > 1.2 && u >= 0 && u <= 1 && t < bestT) {
+            bestT = t;
+            hitType = "mirror";
+            hitMirrorIdx = idx;
+          }
+        });
+
+        if (!isFinite(bestT)) break;
+
+        if (hitType === "flower") {
+          points.push({ x: roundData.target.x, y: roundData.target.y });
+          hitFlower = true;
+          break;
+        }
+
+        const nxPos = x + bestT * dx;
+        const nyPos = y + bestT * dy;
+        points.push({ x: nxPos, y: nyPos });
+
+        if (hitType === "wall") {
+          break;
+        }
+
+        if (hitType === "mirror") {
+          hitMirrorIndices.add(hitMirrorIdx);
+          const m = roundData.mirrors[hitMirrorIdx];
+          const rad = (m.angleDeg * Math.PI) / 180;
+          const normX = -Math.sin(rad);
+          const normY = Math.cos(rad);
+          const dot = dx * normX + dy * normY;
+          dx = dx - 2 * dot * normX;
+          dy = dy - 2 * dot * normY;
+          const mag = Math.hypot(dx, dy) || 1;
+          dx /= mag;
+          dy /= mag;
+          x = nxPos;
+          y = nyPos;
+          lastMirrorIdx = hitMirrorIdx;
+        }
+      }
+
+      const allMirrorsHit = hitMirrorIndices.size === roundData.mirrors.length;
+      const isComplete = hitFlower && allMirrorsHit;
+      return { points, hitFlower, hitMirrorIndices, allMirrorsHit, isComplete };
+    }
+
+    function buildG5FlowerSvg(theme, x, y, bloomed) {
+      if (theme === "sun") {
+        if (!bloomed) {
+          return `
+            <g transform="translate(${x}, ${y})">
+              <polygon points="-11,6 11,6 8,20 -8,20" fill="#C48B66"/>
+              <rect x="-13" y="3" width="26" height="4" rx="2" fill="#D99B72"/>
+              <path d="M0,3 Q0,-8 -6,-11" fill="none" stroke="#7FB069" stroke-width="3" stroke-linecap="round"/>
+              <path d="M0,-2 Q5,-9 9,-10" fill="none" stroke="#7FB069" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="0" cy="-12" r="5" fill="#9EC1A3"/>
+            </g>
+          `;
+        }
+        const petals = Array.from({ length: 10 }, (_, i) => {
+          const a = i * 36;
+          return `<ellipse cx="0" cy="-11" rx="3.4" ry="7" fill="#F7C96B" stroke="#E09F3E" stroke-width="0.8" transform="rotate(${a})"/>`;
+        }).join("");
+        return `
+          <g transform="translate(${x}, ${y})" style="filter:drop-shadow(0 0 10px rgba(253,228,158,0.95));">
+            <polygon points="-11,8 11,8 8,22 -8,22" fill="#C48B66"/>
+            <rect x="-13" y="5" width="26" height="4" rx="2" fill="#D99B72"/>
+            <line x1="0" y1="5" x2="0" y2="-12" stroke="#6A994E" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="-6" cy="-2" rx="5" ry="2.8" transform="rotate(-25 -6 -2)" fill="#7FB069"/>
+            <ellipse cx="6" cy="-3" rx="5" ry="2.8" transform="rotate(25 6 -3)" fill="#7FB069"/>
+            <g transform="translate(0, -15)">
+              ${petals}
+              <circle cx="0" cy="0" r="6.5" fill="#6E472B"/>
+              <circle cx="-2" cy="-1" r="1" fill="#FFFDF9"/>
+              <circle cx="2" cy="-1" r="1" fill="#FFFDF9"/>
+              <path d="M-2,2 Q0,4 2,2" fill="none" stroke="#FDE49E" stroke-width="1.2" stroke-linecap="round"/>
+            </g>
+          </g>
+        `;
+      } else {
+        if (!bloomed) {
+          return `
+            <g transform="translate(${x}, ${y})">
+              <ellipse cx="0" cy="14" rx="14" ry="5" fill="rgba(220,235,250,0.35)"/>
+              <path d="M0,13 Q0,2 -5,-2" fill="none" stroke="#A7C4BC" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M0,7 Q5,1 8,0" fill="none" stroke="#A7C4BC" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="0" cy="-4" r="4.5" fill="rgba(255,255,255,0.65)" stroke="#CFE2F3" stroke-width="1"/>
+            </g>
+          `;
+        }
+        const whitePetals = Array.from({ length: 6 }, (_, i) => {
+          const a = i * 60;
+          return `<ellipse cx="0" cy="-10" rx="3.8" ry="8.5" fill="#FFFFFF" stroke="#D6E8FA" stroke-width="1" transform="rotate(${a})"/>`;
+        }).join("");
+        return `
+          <g transform="translate(${x}, ${y})" style="filter:drop-shadow(0 0 12px rgba(255,255,255,0.95));">
+            <ellipse cx="0" cy="15" rx="16" ry="5.5" fill="rgba(235,246,255,0.55)"/>
+            <line x1="0" y1="14" x2="0" y2="-10" stroke="#A7C4BC" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="-6" cy="4" rx="5.5" ry="2.5" transform="rotate(-25 -6 4)" fill="#B8D8D0"/>
+            <ellipse cx="6" cy="3" rx="5.5" ry="2.5" transform="rotate(25 6 3)" fill="#B8D8D0"/>
+            <g transform="translate(0, -12)">
+              ${whitePetals}
+              <circle cx="0" cy="0" r="4.2" fill="#E3F2FD" stroke="#90CAF9" stroke-width="1"/>
+              <circle cx="0" cy="0" r="1.8" fill="#FFF9C4"/>
+            </g>
+          </g>
+        `;
+      }
+    }
+
+    function renderGame5(container) {
+      const roundCfg = CONFIG.game5.rounds[g5RoundIndex];
+      const roundData = g5Rounds[g5RoundIndex];
+      const { points, hitFlower, hitMirrorIndices, isComplete } = traceOpticalBeam(roundData);
+
+      if (isComplete && !g5RoundSolved[g5RoundIndex]) {
+        g5RoundSolved[g5RoundIndex] = true;
+        audioEngine.playChimeSuccess();
+        if (g5RoundIndex === 1) {
+          markGameCompleted(4);
+        }
+      }
+
+      const isSolved = g5RoundSolved[g5RoundIndex];
+      const polylineStr = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+      const isSun = roundData.theme === "sun";
+      const beamOuterColor = isSun ? "rgba(247, 201, 107, 0.42)" : "rgba(214, 236, 255, 0.42)";
+      const beamInnerColor = isSun ? "#FFF3B0" : "#FFFFFF";
+      const totalMirrors = roundData.mirrors.length;
+      const hitCount = isSolved ? totalMirrors : hitMirrorIndices.size;
+
+      const nightStarsSvg = !isSun ? `
+        <g fill="#FFFDF9" opacity="0.55">
+          <circle cx="48" cy="34" r="1.3"/><circle cx="112" cy="28" r="1.6"/>
+          <circle cx="204" cy="32" r="1.2"/><circle cx="88" cy="148" r="1.3"/>
+          <circle cx="268" cy="112" r="1.5"/><circle cx="256" cy="204" r="1.4"/>
+          <circle cx="144" cy="112" r="1.1"/>
+        </g>
+      ` : "";
+
+      const sourceSvg = isSun ? `
+        <g transform="translate(${roundData.source.x}, ${roundData.source.y})" style="filter:drop-shadow(0 0 10px #F7C96B);">
+          <circle cx="0" cy="0" r="15" fill="#FDE49E" stroke="#E09F3E" stroke-width="2"/>
+          <circle cx="0" cy="0" r="10" fill="#F7C96B"/>
+        </g>
+      ` : `
+        <g transform="translate(${roundData.source.x}, ${roundData.source.y})" style="filter:drop-shadow(0 0 10px #E3F2FD);">
+          <path d="M-4,-14 A14,14 0 1,0 13,6 A11,11 0 1,1 -4,-14 Z" fill="#FFFDF5" stroke="#CFE2F3" stroke-width="1.2"/>
+        </g>
+      `;
+
+      const mirrorsSvg = roundData.mirrors.map((m, idx) => {
+        const isLit = isSolved || hitMirrorIndices.has(idx);
+        const plankFill = isLit
+          ? (isSun ? "#F7C96B" : "#E3F2FD")
+          : (isSun ? "#A67C52" : "#7A93B0");
+        const plankStroke = isLit
+          ? (isSun ? "#B87A1E" : "#FFFFFF")
+          : (isSun ? "#5C4E41" : "#CFE2F3");
+        const glowStyle = isLit
+          ? `style="filter:drop-shadow(0 0 7px ${isSun ? "rgba(247,201,107,0.9)" : "rgba(255,255,255,0.9)"});"`
+          : "";
+        return `
+          <g class="reflector-group" data-midx="${idx}" transform="translate(${m.x}, ${m.y}) rotate(${m.angleDeg})" ${glowStyle}>
+            <circle cx="0" cy="0" r="28" fill="transparent"/>
+            <circle cx="0" cy="0" r="23" fill="${isLit ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.08)"}" stroke="${isLit ? (isSun ? "#E09F3E" : "#FFFFFF") : (isSun ? "rgba(141,123,104,0.38)" : "rgba(255,255,255,0.34)")}" stroke-width="1.4" stroke-dasharray="3 3"/>
+            <rect x="${-G5_MIRROR_HALF_LEN}" y="-3.5" width="${G5_MIRROR_HALF_LEN * 2}" height="7" rx="3.5" fill="${plankFill}" stroke="${plankStroke}" stroke-width="1.4"/>
+            <line x1="${-G5_MIRROR_HALF_LEN + 3}" y1="0" x2="${G5_MIRROR_HALF_LEN - 3}" y2="0" stroke="#FFFDF9" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="${-G5_MIRROR_HALF_LEN}" cy="0" r="4" fill="${isLit ? "#FFF3B0" : "#D6CEC2"}" stroke="#5C4E41" stroke-width="1.2"/>
+            <circle cx="${G5_MIRROR_HALF_LEN}" cy="0" r="4" fill="${isLit ? "#FFF3B0" : "#D6CEC2"}" stroke="#5C4E41" stroke-width="1.2"/>
+          </g>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="stage-header">
+          <span class="stage-badge">${CONFIG.game5.badge}</span>
+          <h2 class="stage-title">${CONFIG.game5.title}</h2>
+          <p class="stage-desc">${roundCfg.desc}</p>
+        </div>
+
+        <div class="stage-body">
+          <div class="optics-arena-wrap theme-${roundData.theme}" id="opticsArena">
+            <div class="optics-hud">
+              <span class="optics-pill" id="opticsCountHud">Chạm ván: ${hitCount} / ${totalMirrors}</span>
+              <span class="optics-pill" id="opticsAngleHud">↻ Kéo xoay 360°</span>
+            </div>
+
+            <svg class="optics-svg" id="opticsSvg" viewBox="0 0 ${G5_VIEW_W} ${G5_VIEW_H}" preserveAspectRatio="xMidYMid meet">
+              ${nightStarsSvg}
+              <polyline id="beamOuter" points="${polylineStr}" fill="none" stroke="${beamOuterColor}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline id="beamInner" points="${polylineStr}" fill="none" stroke="${beamInnerColor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              ${sourceSvg}
+              <g id="targetFlowerNode">
+                ${buildG5FlowerSvg(roundData.theme, roundData.target.x, roundData.target.y, isSolved || isComplete)}
+              </g>
+              <g id="mirrorsLayer">
+                ${mirrorsSvg}
+              </g>
+            </svg>
+          </div>
+
+          ${isSolved ? `
+            <div class="win-banner">
+              <p>${roundCfg.winMsg}</p>
+              <button type="button" class="btn-primary" id="btnNextFromG5">${roundCfg.nextBtn}</button>
+            </div>
+          ` : `
+            <div id="opticsHintMsg" style="margin-top:7px; font-size:11.5px; font-weight:700; color:var(--wood-dark); text-align:center;">
+              ${hitFlower ? `Tia sáng chạm hoa rồi nhưng mới qua ${hitCount}/${totalMirrors} ván, bẻ qua đủ cả ${totalMirrors} ván nhé ✨` : `Hãy dẫn tia sáng phản chiếu qua đủ cả ${totalMirrors} tấm ván tới hoa nha`}
+            </div>
+          `}
+        </div>
+      `;
+
+      const svgEl = document.getElementById("opticsSvg");
+      const countHud = document.getElementById("opticsCountHud");
+      const angleHud = document.getElementById("opticsAngleHud");
+      const beamOuter = document.getElementById("beamOuter");
+      const beamInner = document.getElementById("beamInner");
+      const flowerNode = document.getElementById("targetFlowerNode");
+      const hintMsgEl = document.getElementById("opticsHintMsg");
+
+      const getSvgCoords = (clientX, clientY) => {
+        const rect = svgEl.getBoundingClientRect();
+        return {
+          x: ((clientX - rect.left) / rect.width) * G5_VIEW_W,
+          y: ((clientY - rect.top) / rect.height) * G5_VIEW_H
+        };
+      };
+
+      const updateLiveOptics = () => {
+        const res = traceOpticalBeam(roundData);
+        const poly = res.points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+        beamOuter.setAttribute("points", poly);
+        beamInner.setAttribute("points", poly);
+
+        const curHits = g5RoundSolved[g5RoundIndex] ? totalMirrors : res.hitMirrorIndices.size;
+        if (countHud) countHud.textContent = `Chạm ván: ${curHits} / ${totalMirrors}`;
+
+        svgEl.querySelectorAll(".reflector-group").forEach(g => {
+          const idx = Number(g.dataset.midx);
+          const lit = g5RoundSolved[g5RoundIndex] || res.hitMirrorIndices.has(idx);
+          const rect = g.querySelector("rect");
+          if (rect) {
+            rect.setAttribute("fill", lit ? (isSun ? "#F7C96B" : "#E3F2FD") : (isSun ? "#A67C52" : "#7A93B0"));
+            rect.setAttribute("stroke", lit ? (isSun ? "#B87A1E" : "#FFFFFF") : (isSun ? "#5C4E41" : "#CFE2F3"));
+          }
+          g.style.filter = lit ? `drop-shadow(0 0 7px ${isSun ? "rgba(247,201,107,0.9)" : "rgba(255,255,255,0.9)"})` : "";
+        });
+
+        flowerNode.innerHTML = buildG5FlowerSvg(
+          roundData.theme,
+          roundData.target.x,
+          roundData.target.y,
+          g5RoundSolved[g5RoundIndex] || res.isComplete
+        );
+
+        if (hintMsgEl && !g5RoundSolved[g5RoundIndex]) {
+          hintMsgEl.textContent = res.hitFlower
+            ? `Tia sáng chạm hoa rồi nhưng mới qua ${curHits}/${totalMirrors} ván, bẻ qua đủ cả ${totalMirrors} ván nhé ✨`
+            : `Hãy dẫn tia sáng phản chiếu qua đủ cả ${totalMirrors} tấm ván tới hoa nha`;
+        }
+
+        if (res.isComplete && !g5RoundSolved[g5RoundIndex]) {
+          g5DraggingIdx = null;
+          renderGame5(container);
+        }
+      };
+
+      svgEl.querySelectorAll(".reflector-group").forEach(group => {
+        group.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          const idx = Number(group.dataset.midx);
+          g5DraggingIdx = idx;
+          g5LastTickAngle = roundData.mirrors[idx].angleDeg;
+          group.classList.add("dragging");
+          if (svgEl.setPointerCapture) {
+            try { svgEl.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+          const degDisplay = ((Math.round(roundData.mirrors[idx].angleDeg) % 360) + 360) % 360;
+          angleHud.textContent = `Ván #${idx + 1}: ${degDisplay}°`;
+        });
+      });
+
+      svgEl.addEventListener("pointermove", (e) => {
+        if (g5DraggingIdx === null) return;
+        e.preventDefault();
+        const m = roundData.mirrors[g5DraggingIdx];
+        const pt = getSvgCoords(e.clientX, e.clientY);
+        const rawDeg = (Math.atan2(pt.y - m.y, pt.x - m.x) * 180) / Math.PI;
+        m.angleDeg = rawDeg;
+
+        const group = svgEl.querySelector(`.reflector-group[data-midx="${g5DraggingIdx}"]`);
+        if (group) {
+          group.setAttribute("transform", `translate(${m.x}, ${m.y}) rotate(${m.angleDeg.toFixed(1)})`);
+        }
+
+        const degDisplay = ((Math.round(m.angleDeg) % 360) + 360) % 360;
+        angleHud.textContent = `Ván #${g5DraggingIdx + 1}: ${degDisplay}°`;
+
+        if (Math.abs(m.angleDeg - g5LastTickAngle) >= 18) {
+          g5LastTickAngle = m.angleDeg;
+          audioEngine.playKalimbaPluck(isSun ? 440.00 : 523.25, 0.05);
+        }
+
+        updateLiveOptics();
+      });
+
+      const endDrag = () => {
+        if (g5DraggingIdx === null) return;
+        svgEl.querySelectorAll(".reflector-group").forEach(g => g.classList.remove("dragging"));
+        g5DraggingIdx = null;
+        angleHud.textContent = "↻ Kéo xoay 360°";
+      };
+
+      svgEl.addEventListener("pointerup", endDrag);
+      svgEl.addEventListener("pointercancel", endDrag);
+
+      const nextBtn = document.getElementById("btnNextFromG5");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          if (g5RoundIndex === 0) {
+            g5RoundIndex = 1;
+            renderGame5(container);
+          } else {
+            goToStep(6);
+          }
+        });
+      }
+    }
+
+    /* ==========================================================================
+       13. FINALE SCREEN: 6 COMFORT CARDS, VẸN'S LETTER & 1-TAP POSTCARD PNG
+       ========================================================================== */
+    function renderFinale(container) {
+      container.innerHTML = `
+        <div class="stage-header">
+          <span class="stage-badge">${CONFIG.finale.badge}</span>
+          <h2 class="stage-title">${CONFIG.finale.title}</h2>
+          <p class="stage-desc">${CONFIG.finale.desc}</p>
+        </div>
+
+        <div class="stage-body" style="justify-content:flex-start;">
+          <div class="comfort-grid">
+            ${CONFIG.finale.comfortCards.map(card => {
+              const isSel = state.selectedComforts.includes(card.id);
+              return `
+                <button type="button" class="comfort-card ${isSel ? "selected" : ""}" data-cid="${card.id}">
+                  <div class="comfort-card-top">
+                    <span>${card.icon}</span>
+                    <span class="comfort-check">✓</span>
+                  </div>
+                  <div class="comfort-title">${card.title}</div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="finale-actions">
+            <button type="button" class="btn-primary" id="btnSavePostcard">
+              📸 Lưu ảnh thẻ dỗ vui (.png)
+            </button>
+            <button type="button" class="btn-secondary" id="btnOpenLetter" style="width:100%;">
+              💌 Mở thư của Vẹn & tin nhắn thoại
+            </button>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll(".comfort-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.cid;
+          if (state.selectedComforts.includes(id)) {
+            state.selectedComforts = state.selectedComforts.filter(x => x !== id);
+            audioEngine.playKalimbaPluck(329.63, 0.1);
+          } else {
+            state.selectedComforts.push(id);
+            audioEngine.playKalimbaPluck(440.00, 0.13);
+          }
+          saveState();
+          renderFinale(container);
+        });
+      });
+
+      document.getElementById("btnOpenLetter").addEventListener("click", openVenLetterModal);
+      document.getElementById("btnSavePostcard").addEventListener("click", generateAndExportPostcard);
+    }
+
+    /* ==========================================================================
+       14. VẸN'S LETTER & VOICE MESSAGE PLAYER
+       ========================================================================== */
+    let letterRevealTimers = [];
+    let voiceWaveInterval = null;
+    let isPlayingFallbackVoice = false;
+
+    function openVenLetterModal() {
+      state.letterOpened = true;
+      saveState();
+
+      const box = document.getElementById("letterLinesContainer");
+      letterRevealTimers.forEach(t => clearTimeout(t));
+      letterRevealTimers = [];
+
+      box.innerHTML = CONFIG.finale.letterLines
+        .map(line => `<p class="letter-line">${line}</p>`)
+        .join("") + `<p class="letter-line" style="font-weight:800; text-align:right; margin-bottom:0; color:var(--wood-dark);">${CONFIG.finale.signature}</p>`;
+
+      openModal("modalLetter");
+
+      const lines = box.querySelectorAll(".letter-line");
+      lines.forEach((el, idx) => {
+        const t = setTimeout(() => el.classList.add("visible"), idx * 480 + 120);
+        letterRevealTimers.push(t);
+      });
+    }
+
+    function setupVoicePlayer() {
+      const waveContainer = document.getElementById("waveBars");
+      const barCount = 22;
+      waveContainer.innerHTML = Array.from({ length: barCount }, () => `<span class="wave-bar"></span>`).join("");
+
+      const audioEl = document.getElementById("venAudioElement");
+      const fileInput = document.getElementById("voiceFileInput");
+      const playBtn = document.getElementById("btnPlayVoice");
+      const statusText = document.getElementById("voiceStatusText");
+
+      if (CONFIG.finale.voiceNote.defaultUrl) {
+        audioEl.src = CONFIG.finale.voiceNote.defaultUrl;
+        statusText.textContent = "Sẵn sàng phát";
+      }
+
+      const animateWave = (active) => {
+        clearInterval(voiceWaveInterval);
+        const bars = waveContainer.querySelectorAll(".wave-bar");
+        if (!active) {
+          waveContainer.classList.remove("playing");
+          bars.forEach(b => (b.style.height = "6px"));
+          return;
+        }
+        waveContainer.classList.add("playing");
+        voiceWaveInterval = setInterval(() => {
+          bars.forEach((b, i) => {
+            const h = 5 + Math.floor(Math.abs(Math.sin(Date.now() * 0.009 + i * 0.6)) * 16 + Math.random() * 4);
+            b.style.height = `${h}px`;
+          });
+        }, 95);
+      };
+
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        audioEl.src = url;
+        statusText.textContent = file.name.slice(0, 14);
+        showToast("Đã nạp file ghi âm của Vẹn 🎙️");
+      });
+
+      audioEl.addEventListener("ended", () => {
+        playBtn.textContent = "▶";
+        statusText.textContent = "Phát lại";
+        animateWave(false);
+      });
+
+      playBtn.addEventListener("click", () => {
+        if (audioEl.src) {
+          if (audioEl.paused) {
+            audioEl.play().then(() => {
+              playBtn.textContent = "⏸";
+              statusText.textContent = "Đang phát...";
+              animateWave(true);
+            }).catch(() => {
+              showToast("Em chạm lại nút phát một lần nữa nhé 🎙️");
+            });
+          } else {
+            audioEl.pause();
+            playBtn.textContent = "▶";
+            statusText.textContent = "Tạm dừng";
+            animateWave(false);
+          }
+        } else {
+          if (isPlayingFallbackVoice) return;
+          isPlayingFallbackVoice = true;
+          playBtn.textContent = "⏸";
+          statusText.textContent = "Giai điệu ru êm...";
+          animateWave(true);
+          const notes = [261.63, 329.63, 392.00, 329.63, 293.66, 261.63];
+          notes.forEach((f, idx) => {
+            setTimeout(() => audioEngine.playKalimbaPluck(f, 0.16), idx * 450);
+          });
+          setTimeout(() => {
+            isPlayingFallbackVoice = false;
+            playBtn.textContent = "▶";
+            statusText.textContent = "Nghe thử";
+            animateWave(false);
+          }, notes.length * 450 + 300);
+        }
+      });
+    }
+
+    /* ==========================================================================
+       15. 1-TAP POSTCARD (.PNG) GENERATOR
+       ========================================================================== */
+    function generateAndExportPostcard() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 900;
+      canvas.height = 1220;
+      const ctx = canvas.getContext("2d");
+
+      const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      bg.addColorStop(0, "#FFF9F2");
+      bg.addColorStop(0.5, "#FDF1E2");
+      bg.addColorStop(1, "#F7E6D4");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#E09F3E";
+      ctx.lineWidth = 6;
+      roundRect(ctx, 42, 42, canvas.width - 84, canvas.height - 84, 38);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(141, 123, 104, 0.28)";
+      ctx.lineWidth = 2;
+      roundRect(ctx, 58, 58, canvas.width - 116, canvas.height - 116, 30);
+      ctx.stroke();
+
+      ctx.fillStyle = "#8D7B68";
+      ctx.font = "700 24px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("✨ GÓC ẤM CỦA EMBES • VIỆT NAM ↔ ĐỨC ✨", 450, 125);
+
+      ctx.fillStyle = "#4A3F35";
+      ctx.font = "800 44px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText("Phiếu Dỗ Vui Gửi Vẹn", 450, 190);
+
+      ctx.fillStyle = "#FDE49E";
+      ctx.beginPath();
+      ctx.arc(450, 275, 52, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = "54px sans-serif";
+      ctx.fillText("🧸", 450, 294);
+
+      const chosen = CONFIG.finale.comfortCards.filter(c => state.selectedComforts.includes(c.id));
+      const listToDraw = chosen.length > 0
+        ? chosen
+        : [{ icon: "🤍", title: "Hôm nay em bé chỉ cần được ở cạnh Vẹn bình yên thôi" }];
+
+      let y = 375;
+      listToDraw.forEach(item => {
+        ctx.fillStyle = "#FFFDF9";
+        roundRect(ctx, 100, y, 700, 86, 22);
+        ctx.fill();
+        ctx.strokeStyle = "#F7C96B";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.font = "34px sans-serif";
+        ctx.fillText(item.icon, 132, y + 54);
+
+        ctx.fillStyle = "#4A3F35";
+        ctx.font = "700 26px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(item.title, 190, y + 52);
+
+        y += 104;
+      });
+
+      const footerY = Math.max(y + 45, 1030);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#7D6E60";
+      ctx.font = "500 23px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText("“Không cần vội kể đâu, chỉ cần em bé thấy dễ chịu hơn là được.”", 450, footerY);
+
+      ctx.fillStyle = "#5C4E41";
+      ctx.font = "800 30px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(CONFIG.finale.signature, 450, footerY + 55);
+
+      const dateStr = new Date().toLocaleDateString("vi-VN");
+      ctx.fillStyle = "#A6927E";
+      ctx.font = "600 20px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(dateStr, 450, footerY + 95);
+
+      const dataUrl = canvas.toDataURL("image/png");
+      const previewImg = document.getElementById("postcardPreviewImg");
+      const dlLink = document.getElementById("postcardDownloadLink");
+      previewImg.src = dataUrl;
+      dlLink.href = dataUrl;
+
+      openModal("modalPostcard");
+      try {
+        dlLink.click();
+      } catch (e) {}
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    /* ==========================================================================
+       16. INTRO SCREEN & MASTER STAGE ROUTER
+       ========================================================================== */
+    function renderIntro(container) {
+      container.innerHTML = `
+        <div class="stage-header">
+          <span class="stage-badge">${CONFIG.intro.badge}</span>
+          <h2 class="stage-title">${CONFIG.intro.title}</h2>
+        </div>
+
+        <div class="stage-body">
+          <div class="intro-quote-box">
+            <p class="intro-quote-text">${CONFIG.intro.quote}</p>
+          </div>
+
+          <div class="intro-tips">
+            <span class="tip-chip">🧸 Chạm gấu nhận tim</span>
+            <span class="tip-chip">☁️ Bóp bé mây xả stress</span>
+            <span class="tip-chip">🫙 Mở lọ ký ức</span>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px; width:100%;">
+            <button type="button" class="btn-primary" id="btnStartIntro">${CONFIG.intro.cta}</button>
+            <button type="button" class="btn-secondary" id="btnIntroReadLetter" style="width:100%;">
+              💌 Đọc thư của Vẹn bất cứ lúc nào
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btnStartIntro").addEventListener("click", () => {
+        audioEngine.playKalimbaPluck(440.00, 0.14);
+        goToStep(1);
+      });
+      document.getElementById("btnIntroReadLetter").addEventListener("click", openVenLetterModal);
+    }
+
+    function renderCurrentStage() {
+      const container = document.getElementById("mainCard");
+      if (!container) return;
+      switch (state.currentStep) {
+        case 0: renderIntro(container); break;
+        case 1: renderGame1(container); break;
+        case 2: renderGame2(container); break;
+        case 3: renderGame3(container); break;
+        case 4: renderGame4(container); break;
+        case 5: renderGame5(container); break;
+        case 6: renderFinale(container); break;
+        default: renderIntro(container);
+      }
+    }
+
+    /* ==========================================================================
+       17. MODALS, TOAST, AUDIO MIXER UI & LIFECYCLE HANDLERS
+       ========================================================================== */
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("open");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+      if (id === "modalBreathe") {
+        stopBreathingSession();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function updateAudioUI() {
+      const any = audioEngine.anyActive();
+      const btn = document.getElementById("btnAudio");
+      const icon = document.getElementById("audioIcon");
+      if (btn) btn.classList.toggle("active", any);
+      if (icon) icon.textContent = any ? "🔊" : "🔇";
+
+      const tRain = document.getElementById("toggleRain");
+      const tKalimba = document.getElementById("toggleKalimba");
+      const tFire = document.getElementById("toggleFire");
+      if (tRain) tRain.classList.toggle("on", audioEngine.layers.rain);
+      if (tKalimba) tKalimba.classList.toggle("on", audioEngine.layers.kalimba);
+      if (tFire) tFire.classList.toggle("on", audioEngine.layers.fire);
+    }
+
+    function resetAllProgress() {
+      SafeStorage.remove(CONFIG.storageKey);
+      state = defaultState();
+      g1Clouds = createInitialG1Clouds();
+      g2SelectedIds = new Set();
+      g3Slots = [null, null, null];
+      g3PickedIngredient = null;
+      g3Brewed = false;
+      g4PhraseIndex = 0;
+      g4UserInputs = [];
+      g5RoundIndex = 0;
+      g5Rounds = createG5RoundsData();
+      g5RoundSolved = [false, false];
+      g5DraggingIdx = null;
+      saveState();
+      renderProgressNav();
+      updateRoomAtmosphere();
+      renderCurrentStage();
+      closeModal("modalReset");
+      showToast("Đã đưa góc ấm về lúc ban đầu ✨");
+    }
+
+    function initApp() {
+      document.title = CONFIG.appTitle;
+      loadState();
+      updateDualClocks();
+      setInterval(updateDualClocks, 15000);
+
+      initWeatherParticles();
+      updateRoomAtmosphere();
+      renderProgressNav();
+      renderCurrentStage();
+      setupWindowsillCompanions();
+      setupVoicePlayer();
+      updateAudioUI();
+
+      document.getElementById("btnBreathe").addEventListener("click", () => openModal("modalBreathe"));
+      document.getElementById("btnStartBreath").addEventListener("click", startBreathingSession);
+      document.getElementById("btnAudio").addEventListener("click", () => openModal("modalAudio"));
+      document.getElementById("btnReset").addEventListener("click", () => openModal("modalReset"));
+      document.getElementById("btnConfirmReset").addEventListener("click", resetAllProgress);
+
+      document.getElementById("toggleRain").addEventListener("click", () => audioEngine.toggleLayer("rain"));
+      document.getElementById("toggleKalimba").addEventListener("click", () => audioEngine.toggleLayer("kalimba"));
+      document.getElementById("toggleFire").addEventListener("click", () => audioEngine.toggleLayer("fire"));
+
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.close));
+      });
+      document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) closeModal(backdrop.id);
+        });
+      });
+
+      window.addEventListener("resize", initWeatherParticles);
+
+      document.addEventListener("visibilitychange", () => {
+        isPageHidden = document.hidden;
+        audioEngine.handleVisibility(isPageHidden);
+        if (isPageHidden) {
+          if (weatherAnimId) cancelAnimationFrame(weatherAnimId);
+          stopBreathingSession();
+        } else {
+          weatherAnimId = requestAnimationFrame(renderWeatherLoop);
+        }
+      });
+
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reducedMotion) {
+        weatherAnimId = requestAnimationFrame(renderWeatherLoop);
+      } else {
+        renderWeatherLoop(0);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
